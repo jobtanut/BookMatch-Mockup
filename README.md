@@ -68,7 +68,11 @@ Prompt everywhere, for Thai and English alike, loaded from Google Fonts (weights
 | Risk 4.11 | Split the pitch fee | Checkout after MatchTime: split between you and invited friends; you pay your share, friends pay from the invite link |
 | Owner | Revenue BookMatch brought you | Owner overview: app revenue, MatchQueue refills, DayMatch revenue, commission and subscription, with a cost multiple |
 | PDPA (3.10, 5.5) | Cookie consent | Banner on first visit (accept all / essential only / settings); change any time in Profile |
-| Won't | Tournament, MatchAnalysis | Not built |
+| Report D10 | Venue plans | Owner → ตั้งค่าและแพ็กเกจ: Free (no monthly fee, 10% commission) or Pro (฿990/month or ฿891 yearly, 5%); the overview card compares both plans on this month's BookMatch bookings |
+| Report D10 | Payment service fee | Players pay 2.5% at checkout (bookings, MatchMake, tournament entries) |
+| Report D10 | Refunds and sign-in | Refunds within 7 working days; guests can browse everything and only sign in or sign up at payment |
+| Could / year 2 | Tournaments | Hosted by a venue (owner creates, all pitches held) or by a player (venue confirms first); teams enter and can split the fee; knockout bracket with draw and results |
+| Won't | MatchAnalysis | Not built |
 
 ## Usability test (report 5.5)
 

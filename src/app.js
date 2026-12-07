@@ -64,6 +64,7 @@ flame:'<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.4 1.9 1.3 3 
 shirt:'<path d="M8.5 3.5L4 6l-1.5 4.5 3 1.2V20.5h13V11.7l3-1.2L20 6l-4.5-2.5c-.6 1.6-2 2.5-3.5 2.5s-2.9-.9-3.5-2.5z"/>',
 cookie:'<path d="M20.5 12.5A8.5 8.5 0 1 1 11.5 3.5a3 3 0 0 0 3.5 3.5 3 3 0 0 0 3.5 3.5 2.4 2.4 0 0 0 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="14.5" cy="15" r="1"/><circle cx="9" cy="15.5" r="1"/>',
 ball:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z"/><path d="M12 3.5v4M15.6 10.1l4.2-1.2M14.2 14.3l2.4 3.6M9.8 14.3l-2.4 3.6M8.4 10.1L4.2 8.9"/>',
+trophy:'<path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5v1.5A3 3 0 0 0 7.6 10.5M16.5 6h3v1.5a3 3 0 0 1-3.1 3"/><path d="M12 13.5V17M8.5 20.5h7M9.5 17h5v3.5h-5z"/>',
 globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/>',
 };
 const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
@@ -134,13 +135,23 @@ const SRC={app:{th:'BookMatch',en:'BookMatch'},phone:{th:'โทร',en:'Phone'}
 const srcL=k=>SRC[k][lg()];
 
 /* ============ state ============ */
+const TEAMNAMES={th:['ทีมวิศวะ ปี 3','ICT United','ชมรมฟุตบอล ICT','เด็กหอ FC','ศาลายา Rangers','ทีมแพทย์ MU','Mahidol Warriors','ทีมศิษย์เก่า','บางแค Boys','Pinklao Strikers','ทีมบัญชี','ทีมกายภาพ','MU Smash','Night Owls','ทีมพยาบาล','Green Lions'],
+ en:['Engineering Yr 3','ICT United','ICT Football Club','Dorm FC','Salaya Rangers','MU Medicine','Mahidol Warriors','Alumni XI','Bang Khae Boys','Pinklao Strikers','Accounting Team','Physio Team','MU Smash','Night Owls','Nursing Team','Green Lions']};
+const TOURN_SEED=()=>[
+ {id:'T1',venue:'arena',sport:'football',name:{th:'BookMatch Cup ฟุตบอล 7 คน',en:'BookMatch Cup 7-a-side'},date:addDays(TODAY,6),h:17,hours:4,courts:'all',cap:8,fee:1400,prize:{th:'เงินรางวัล ฿6,000 และเสื้อ BookMatch Jersey',en:'฿6,000 prize and BookMatch Jerseys'},host:'venue',seedTeams:5,status:'open',win:{}},
+ {id:'T2',venue:'kickoff',sport:'futsal',name:{th:'Salaya Futsal Night',en:'Salaya Futsal Night'},date:addDays(TODAY,9),h:18,hours:4,courts:'all',cap:8,fee:700,prize:{th:'ถ้วยรางวัลและส่วนลดค่าสนาม 1 เดือน',en:'Trophy and a month of court discounts'},host:'venue',seedTeams:6,status:'open',win:{}},
+ {id:'T3',venue:'shuttle',sport:'badminton',name:{th:'แบดมินตันคู่ ICT Open',en:'ICT Open Badminton Doubles'},date:addDays(TODAY,4),h:13,hours:5,courts:'all',cap:16,fee:200,prize:{th:'ถ้วยรางวัลและลูกขนไก่ 1 หลอด',en:'Trophy and a tube of shuttlecocks'},host:'player',hostName:{th:'ชมรมแบดมินตัน ICT',en:'ICT Badminton Club'},seedTeams:11,status:'open',win:{}},
+ {id:'T4',venue:'arena',sport:'football',name:{th:'ลีกศิษย์เก่า ICT',en:'ICT Alumni Cup'},date:addDays(TODAY,12),h:10,hours:3,courts:[0],cap:4,fee:0,prize:{th:'ไม่มีเงินรางวัล เล่นสนุก',en:'No prize, just for fun'},host:'player',hostName:{th:'คุณบอส',en:'Boss'},seedTeams:2,status:'pending',win:{}},
+ {id:'T5',venue:'kickoff',sport:'futsal',name:{th:'ICT Futsal Cup',en:'ICT Futsal Cup'},date:addDays(TODAY,1),h:10,hours:4,courts:'all',cap:4,fee:500,prize:{th:'ถ้วยรางวัล',en:'Trophy'},host:'venue',seedTeams:4,status:'live',win:{'0-0':0,'0-1':1}},
+];
 const KEY='bookmatch-mock-v3';
 const PTYPE={5:{th:'5 คน',en:'5-a-side'},7:{th:'7 คน',en:'7-a-side'},11:{th:'11 คน',en:'11-a-side'}};
 const DEFAULT_PITCHES=()=>[{th:'สนาม A',en:'Pitch A',type:7,price:1200},{th:'สนาม B',en:'Pitch B',type:7,price:1200},{th:'สนาม C',en:'Pitch C',type:7,price:1200}];
 const MAX_PITCHES=6;
 const fresh=()=>({lang:'th',auth:null,bookings:[],done:[],reviews:[],queue:[],notifs:[{id:1,k:'welcome',p:{},at:Date.now()-864e5,read:false}],
   blocks:{},walkins:{},released:{},firstUsed:false,friends:['bank','mild','ton'],pendingOffer:null,loc:{lat:AREAS[0].lat,lng:AREAS[0].lng,kind:'area',i:0},radius:5,
-  owner:{pitches:DEFAULT_PITCHES(),qmin:15,boost:false,daymatch:true},
+  owner:{pitches:DEFAULT_PITCHES(),qmin:15,boost:false,daymatch:true,plan:'free',billing:'monthly'},
+  tourns:TOURN_SEED(),
   joined:[],cookie:null,club:null,clubCredited:false,jerseyOrdered:null});
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.bookings){const f=fresh();return Object.assign(f,s,{owner:Object.assign(f.owner,s.owner||{})})}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
@@ -157,6 +168,25 @@ const dmOn=v=>v.id===OWNER_V&&D.owner.daymatch;
 const isDM=(v,h)=>dmOn(v)&&h<DM_END;
 const priceAt=(v,c,h)=>Math.round(pp(v,c)*(isDM(v,h)?1-DM_OFF:1));
 const sumPrice=(v,c,hours)=>hours.reduce((a,h)=>a+priceAt(v,c,h),0);
+/* Payment service fee paid by the player (report 2.5): 2.5% of the booking at checkout */
+const FEE=0.025;
+const feeOf=x=>Math.round(x*FEE);
+/* Venue plans (report 2.5): Free = no monthly fee, 10% commission; Pro = ฿990/month (฿891 yearly) + 5% */
+const PLANS={free:{rate:0.10,month:0},pro:{rate:0.05,month:990,year:891}};
+const planRate=()=>PLANS[D.owner.plan||'free'].rate;
+const proMonthly=()=>D.owner.billing==='yearly'?PLANS.pro.year:PLANS.pro.month;
+/* Tournaments: hosted by a venue or by a player, knockout format */
+const tName=x=>x.name[lg()]||x.name.th;
+const tTeams=x=>{const base=Array.from({length:Math.min(x.seedTeams,x.cap)},(_,i)=>TEAMNAMES[lg()][hash(x.id+i)%16]).filter((v,i,a)=>a.indexOf(v)===i);(x.regs||[]).forEach(r=>base.push(r.team));return base.slice(0,x.cap)};
+const tCount=x=>tTeams(x).length;
+const tCourts=x=>{const v=V(x.venue);return x.courts==='all'?v.th.courts.map((_,i)=>i):x.courts};
+const tournAt=(v,c,d,h)=>(D.tourns||[]).find(x=>x.venue===v&&x.date===d&&(x.status==='open'||x.status==='live'||x.status==='full')&&h>=x.h&&h<x.h+x.hours&&tCourts(x).includes(c));
+const myTeam=x=>(x.regs||[]).find(r=>r.mine);
+const canManage=x=>(x.host==='venue'&&x.venue===OWNER_V&&UI.mode==='owner')||(x.host==='player'&&x.mine&&UI.mode==='player');
+/* knockout bracket: slots filled with teams (seeded order) then BYE; x.win['r-i']=0|1 */
+function bracket(x){const n=x.cap,teams=tTeams(x),order=teams.slice().sort((a,b)=>hash(x.id+a)-hash(x.id+b));const slots=Array.from({length:n},(_,i)=>order[i]||null);
+  const rounds=[];let cur=slots;let r=0;while(cur.length>1){const ms=[],next=[];for(let i=0;i<cur.length;i+=2){const a=cur[i],b=cur[i+1];let w=x.win[`${r}-${i/2}`];if(w==null){if(a&&!b)w=0;else if(b&&!a)w=1}const winner=w==null?undefined:(w===0?a:b);ms.push({a,b,w,winner,key:`${r}-${i/2}`});next.push(winner===undefined?undefined:winner)}rounds.push(ms);cur=next;r++}
+  return {rounds,champion:cur[0]}}
 /* Affiliate clubs (campaign 3) */
 const CLUBS={ICTFC:{th:'ชมรมฟุตบอล ICT',en:'ICT Football Club'},MUFC:{th:'ชมรมฟุตบอล ม.มหิดล',en:'MU Football Club'},MUBAD:{th:'ชมรมแบดมินตัน ม.มหิดล',en:'MU Badminton Club'},ENGFC:{th:'ชมรมฟุตบอลวิศวะ',en:'Engineering Football Club'}};
 const clubName=c=>CLUBS[c]?CLUBS[c][lg()]:t(`ชมรม ${c}`,`Club ${c}`);
@@ -177,7 +207,7 @@ const streakN=()=>STREAK_BASE+(playedThisWeek()?1:0);
 /* Jersey (campaign 2): 10 bookings in the academic year -> buy for 200 instead of 400 */
 const JERSEY_GOAL=10;
 const jerseyCount=()=>D.bookings.length+D.joined.length;
-let UI={mode:D.auth==='owner'?'owner':'player',view:'home',date:nowH()>=21?addDays(TODAY,1):TODAY,sport:'all',q:'',venue:null,vtab:'time',sel:null,timer:null,co:null,invite:[],bkTab:'up',mmSport:'all',ck:{analytics:false,marketing:false},oTab:'overview',oDate:TODAY,mtSport:'football',mt:null,last:null,focus:null,rate:null};
+let UI={mode:D.auth==='owner'?'owner':'player',view:'home',date:nowH()>=21?addDays(TODAY,1):TODAY,sport:'all',q:'',venue:null,vtab:'time',sel:null,timer:null,co:null,invite:[],bkTab:'up',mmSport:'all',tSport:'all',afterLogin:null,tDraft:null,ck:{analytics:false,marketing:false},oTab:'overview',oDate:TODAY,mtSport:'football',mt:null,last:null,focus:null,rate:null};
 let hist=[];let tick=null;let MAP=null,VMAP=null,MK={};
 
 /* location label (kept language-neutral in storage) */
@@ -190,17 +220,20 @@ const NT={
  invite:p=>[t('ส่งคำชวนเพื่อนแล้ว','Invites sent'),p.s?t(`${fnList(p.f)} ได้รับลิงก์จ่ายคนละ ${baht(p.s)} และยืนยันการเล่น`,`${fnList(p.f)} got a link to pay ${baht(p.s)} each and confirm`):t(`${fnList(p.f)} ได้รับลิงก์ยืนยันการเล่น`,`${fnList(p.f)} got a link to confirm`)],
  queued:p=>[t('เข้าคิว MatchQueue แล้ว','Joined MatchQueue'),`${vName(V(p.v))} · ${fmtDate(p.d)} ${hh(p.h)} · ${t('ถ้ามีคนยกเลิก เราจะแจ้งคุณทันที','we will tell you as soon as someone cancels')}`],
  offer:p=>[t(`สนามว่างแล้ว ยืนยันภายใน ${p.m} นาที`,`Slot free, confirm within ${p.m} min`),`${vName(V(p.v))} ${court(V(p.v),p.c)} · ${fmtDate(p.d)} ${hh(p.h)} · ${t('MatchQueue เสนอให้คุณก่อน','MatchQueue is offering it to you first')}`],
- cancelled:p=>[t('ยกเลิกการจองแล้ว','Booking cancelled'),t(`คืนเงิน ${baht(p.r)} ภายใน 3–5 วันทำการ · ส่งช่วงเวลาให้คิวถัดไปแล้ว`,`${baht(p.r)} refunded within 3–5 working days · slot passed to the queue`)],
+ cancelled:p=>[t('ยกเลิกการจองแล้ว','Booking cancelled'),t(`คืนเงิน ${baht(p.r)} ภายใน 7 วันทำการ · ส่งช่วงเวลาให้คิวถัดไปแล้ว`,`${baht(p.r)} refunded within 7 working days · slot passed to the queue`)],
  remind:p=>[t('อีก 2 ชม. ถึงเวลาเล่น','Game in 2 hours'),`${vName(V(p.v))} ${court(V(p.v),p.c)} · ${range(p.h)} · ${t('ออกเดินทางตอนนี้ทันเวลาพอดี','leave now to make it on time')}`],
  joined:p=>[t('เข้าร่วมเกมแล้ว','You joined a game'),`${vName(V(p.v))} · ${fmtDate(p.d)} ${hh(p.h)} · ${t('จ่ายแล้ว','paid')} ${baht(p.x)}`],
- left:p=>[t('ออกจากเกมแล้ว','You left the game'),t(`คืนเงิน ${baht(p.x)} ภายใน 3–5 วันทำการ`,`${baht(p.x)} refunded within 3–5 working days`)],
+ left:p=>[t('ออกจากเกมแล้ว','You left the game'),t(`คืนเงิน ${baht(p.x)} ภายใน 7 วันทำการ`,`${baht(p.x)} refunded within 7 working days`)],
  mmPosted:p=>[t('เปิดรับผู้เล่นใน MatchMake แล้ว','Your game is on MatchMake'),t(`ขาดอีก ${p.n} คน · ${vName(V(p.v))} ${fmtDate(p.d)} ${hh(p.h)}`,`${p.n} more needed · ${vName(V(p.v))} ${fmtDate(p.d)} ${hh(p.h)}`)],
  mmJoin:p=>[p.n?t('มีคนเข้าร่วมเกมของคุณ','A player joined your game'):t('ทีมครบแล้ว','Your team is full'),p.n?t(`${nameAt(p.who)} เข้าร่วมแล้ว ขาดอีก ${p.n} คน`,`${nameAt(p.who)} joined, ${p.n} more needed`):t(`${nameAt(p.who)} เข้าร่วมเป็นคนสุดท้าย ปิดรับผู้เล่นอัตโนมัติ`,`${nameAt(p.who)} took the last spot, so the game is closed`)],
  club:p=>[t('ชมรมของคุณได้เครดิต 20 บาท','Your club earned ฿20'),t(`${clubName(p.c)} ได้เครดิตจากการจองครั้งแรกของคุณ ใช้จองสนามซ้อมได้`,`${clubName(p.c)} got credit for your first booking, to spend on practice slots`)],
  jersey:p=>[t('สั่งเสื้อ BookMatch Jersey แล้ว','BookMatch Jersey ordered'),t(`ไซซ์ ${p.s} · ฿200 (ปกติ ฿400) · รับที่บูธ MU Jerseys`,`Size ${p.s} · ฿200 (usually ฿400) · collect at the MU Jerseys stand`)],
+ tReg:p=>[t('สมัครทัวร์นาเมนต์แล้ว','Tournament entry confirmed'),t(`${p.team} · ${p.n} · จ่ายแล้ว ${baht(p.x)}`,`${p.team} · ${p.n} · paid ${baht(p.x)}`)],
+ tMade:p=>[p.st==='pending'?t('ส่งคำขอจัดทัวร์นาเมนต์แล้ว','Tournament request sent'):t('สร้างทัวร์นาเมนต์แล้ว','Tournament created'),p.st==='pending'?t(`${p.n} · รอสนามยืนยันการจองสนาม`,`${p.n} · waiting for the venue to confirm`):t(`${p.n} · เปิดรับสมัครแล้ว`,`${p.n} · now open for entries`)],
+ tOk:p=>[t('สนามยืนยันทัวร์นาเมนต์แล้ว','Venue confirmed your tournament'),t(`${p.n} · เปิดรับสมัครทีมได้เลย`,`${p.n} · entries are open`)],
  review:()=>[t('ขอบคุณสำหรับรีวิว','Thanks for your review'),t('รีวิวของคุณช่วยให้ผู้เล่นคนอื่นเลือกสนามได้ง่ายขึ้น','Your review helps other players choose a venue')],
 };
-const NI={welcome:['gift','g'],booked:['check','g'],remind:['clock','b'],queued:['queue','a'],offer:['bell','a'],cancelled:['x','r'],invite:['send','b'],joined:['users','g'],left:['x','r'],mmPosted:['users','b'],mmJoin:['users','g'],club:['gift','g'],jersey:['shirt','a'],review:['star','a']};
+const NI={welcome:['gift','g'],booked:['check','g'],remind:['clock','b'],queued:['queue','a'],offer:['bell','a'],cancelled:['x','r'],invite:['send','b'],joined:['users','g'],left:['x','r'],mmPosted:['users','b'],mmJoin:['users','g'],club:['gift','g'],tReg:['trophy','g'],tMade:['trophy','b'],tOk:['trophy','g'],jersey:['shirt','a'],review:['star','a']};
 
 /* ============ slot logic ============ */
 const dist=v=>km(D.loc,v);
@@ -216,6 +249,7 @@ const inQueue=(v,c,d,h)=>D.queue.find(q=>q.key===skey(v,c,d,h));
 function slotState(v,c,d,h){
   const k=skey(v,c,d,h);
   if(mineAt(v,c,d,h))return 'mine';
+  if(tournAt(v,c,d,h))return 'tourn';
   if(D.blocks[k])return 'blocked';
   if(D.walkins[k])return 'booked';
   if(d<TODAY||(d===TODAY&&h<=nowH()))return 'past';
@@ -256,10 +290,10 @@ const todayL=()=>t('วันนี้','Today');
 function dateStrip(cur,act){return `<div class="dates">${days7().map(d=>{const x=parse(d);return `<button class="dchip ${d===cur?'on':''}" data-a="${act}" data-d="${d}" aria-pressed="${d===cur}"><small>${d===TODAY?todayL():dayS(x.getDay())}</small><b>${x.getDate()}</b></button>`}).join('')}</div>`}
 const bar=(title,sub='')=>`<div class="bar wrap"><button class="iconbtn" data-a="back" aria-label="${t('ย้อนกลับ','Back')}">${ic('back')}</button><div style="min-width:0;flex:1"><h1>${title}</h1>${sub?`<div class="mut sm-t">${sub}</div>`:''}</div>${langBtn()}</div>`;
 const unread=()=>D.notifs.filter(n=>!n.read).length;
-const NAV=()=>[['home','home',t('หน้าแรก','Home')],['map','map',t('ค้นหาบนแผนที่','Map search')],['matchtime','users','MatchTime'],['matchmake','ball','MatchMake'],['bookings','cal',t('การจอง','Bookings')],['notifs','bell',t('แจ้งเตือน','Notifications')],['profile','user',t('โปรไฟล์','Profile')]];
+const NAV=()=>[['home','home',t('หน้าแรก','Home')],['map','map',t('ค้นหาบนแผนที่','Map search')],['matchtime','users','MatchTime'],['matchmake','ball','MatchMake'],['tournaments','trophy',t('ทัวร์นาเมนต์','Tournaments')],['bookings','cal',t('การจอง','Bookings')],['notifs','bell',t('แจ้งเตือน','Notifications')],['profile','user',t('โปรไฟล์','Profile')]];
 const TABBAR=()=>[['home','home',t('หน้าแรก','Home')],['map','map',t('แผนที่','Map')],['matchtime','users',t('นัดเล่น','Play')],['bookings','cal',t('การจอง','Bookings')],['profile','user',t('โปรไฟล์','Profile')]];
-const navOn=v=>UI.view===v||(v==='home'&&['venue','checkout','pay','success'].includes(UI.view))||(v==='matchtime'&&UI.view==='mtvenues');
-const tabOn=v=>navOn(v)||(v==='matchtime'&&UI.view==='matchmake');
+const navOn=v=>UI.view===v||(v==='home'&&['venue','checkout','pay','success'].includes(UI.view))||(v==='matchtime'&&UI.view==='mtvenues')||(v==='tournaments'&&UI.view==='tourn');
+const tabOn=v=>navOn(v)||(v==='matchtime'&&['matchmake','tournaments','tourn'].includes(UI.view));
 const langBtn=(cls='')=>`<button class="langbtn ${cls}" data-a="lang" aria-label="${t('Switch to English','เปลี่ยนเป็นภาษาไทย')}">${ic('globe',16)}<span>${EN()?'ไทย':'EN'}</span></button>`;
 function sidenav(){const u=unread();
   return `<aside class="side"><div class="side-logo"><span class="logo-m">B</span><b>BookMatch</b></div><nav aria-label="${t('เมนูหลัก','Main menu')}">${NAV().map(([v,i,l])=>`<button class="${navOn(v)?'on':''}" data-a="tab" data-t="${v}">${ic(i,22)}<span>${l}</span>${v==='notifs'&&u?`<span class="dot">${u}</span>`:''}</button>`).join('')}</nav>
@@ -278,7 +312,7 @@ function login(){
    <h1>${t('จองสนามกีฬาใกล้คุณ<br>จบใน 2 นาที','Book a sports venue near you<br>in under 2 minutes')}</h1><ul>
    <li>${ic('check')}${t('เห็นเวลาว่างทันที ไม่ต้องโทรถามสนาม','See free times instantly, no phone calls')}</li><li>${ic('check')}${t('ค้นหาสนามตามพื้นที่ด้วยหมุดบนแผนที่','Search any area with a map pin')}</li>
    <li>${ic('check')}${t('MatchTime หาเวลาที่เพื่อนว่างตรงกัน','MatchTime finds when your friends are all free')}</li><li>${ic('check')}${t('MatchQueue เข้าคิวรอสนามที่มีคนยกเลิก','MatchQueue gets you a slot when someone cancels')}</li></ul></div></div>
-   <div class="lform"><div class="lcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 style="font-size:28px">${t('เข้าสู่ระบบ','Sign in')}</h1>${langBtn()}</div><p class="mut" style="margin:4px 0 8px">${t('เลือกวิธีที่สะดวก ไม่ต้องตั้งรหัสผ่าน','Pick whichever is easiest, no password needed')}</p>
+   <div class="lform"><div class="lcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 style="font-size:28px">${t('เข้าสู่ระบบ','Sign in')}</h1>${langBtn()}</div><p class="mut" style="margin:4px 0 8px">${UI.afterLogin&&UI.afterLogin.a?t('เข้าสู่ระบบหรือสมัครสมาชิกเพื่อชำระเงิน การจองที่เลือกไว้ยังอยู่','Sign in or sign up to pay. Your booking is kept.'):t('เลือกวิธีที่สะดวก ไม่ต้องตั้งรหัสผ่าน','Pick whichever is easiest, no password needed')}</p>
     <button class="sso line" data-a="login" data-r="player"><b style="font-size:13px;background:#fff;color:#06C755;border-radius:6px;padding:1px 5px">LINE</b> ${t('เข้าสู่ระบบด้วย LINE','Continue with LINE')}</button>
     <button class="sso gg" data-a="login" data-r="player"><b style="color:#4285F4">G</b> ${t('เข้าสู่ระบบด้วย Google','Continue with Google')}</button>
     <button class="sso ph" data-a="login" data-r="player">${ic('phone',18)} ${t('ใช้เบอร์โทรศัพท์ (รับรหัส OTP)','Use phone number (OTP)')}</button>
@@ -286,6 +320,7 @@ function login(){
     <p class="mut" style="font-size:13px;margin-top:4px">${t('ชมรมได้เครดิต 20 บาทเมื่อคุณจองครั้งแรก ใช้จองสนามซ้อมได้ ตัวอย่างรหัส: ICTFC, MUFC, MUBAD','Your club gets ฿20 credit on your first booking, for practice slots. Example codes: ICTFC, MUFC, MUBAD')}</p>
     <div class="or">${t('หรือ','or')}</div>
     <button class="btn ghost block" data-a="login" data-r="owner">${ic('grid',18)} ${t('เข้าสู่ระบบสำหรับเจ้าของสนาม','Sign in as a venue owner')}</button>
+    <button class="btn ghost block" style="margin-top:10px" data-a="guest">${UI.afterLogin&&UI.afterLogin.a?t('ย้อนกลับ','Go back'):t('ดูสนามก่อน ยังไม่เข้าสู่ระบบ','Browse first, sign in later')}</button>
     <p class="mut" style="font-size:13px;margin-top:16px;text-align:center">${t('ต้นแบบนี้ไม่เชื่อมบัญชีจริง กดปุ่มใดก็ได้เพื่อเข้าใช้งาน<br>การใช้งานถือว่ายอมรับข้อกำหนดและนโยบายความเป็นส่วนตัว (PDPA)','This prototype is not connected to real accounts. Any button signs you in.<br>Using it means you accept the terms and privacy policy (PDPA).')}</p></div></div></div>`;
 }
 
@@ -318,6 +353,7 @@ function home(){
    <button class="locchip" data-a="tab" data-t="map">${ic('pin',18)}<span>${esc(locName())} · ${t('รัศมี','radius')} ${D.radius} ${KM()}</span><u>${t('เปลี่ยนพื้นที่','Change area')}</u></button>
    <div class="feat">${upc}<button class="mt-card" data-a="tab" data-t="matchtime"><div class="ico">${ic('users',24)}</div><div><b>${t('MatchTime: นัดเพื่อนไม่ลงตัว?','MatchTime: can’t agree on a time?')}</b><span>${t('เลือกเพื่อนในกลุ่ม ระบบหาเวลาที่ทุกคนว่างตรงกันให้','Pick your friends and it finds when everyone is free')}</span></div></button>
    <button class="mt-card mm" data-a="tab" data-t="matchmake"><div class="ico">${ic('ball',24)}</div><div><b>${t('MatchMake: คนไม่ครบ?','MatchMake: short of players?')}</b><span>${t(`มี ${openGames().length} เกมเปิดรับคนเพิ่มสัปดาห์นี้ เข้าร่วมแล้วจ่ายแค่ส่วนของคุณ`,`${openGames().length} open games this week. Join and pay just your share.`)}</span></div></button></div>
+   ${(()=>{const open=(D.tourns||[]).filter(x=>x.status==='open'&&x.date>=TODAY);return open.length?`<button class="tbanner" data-a="tab" data-t="tournaments">${ic('trophy',22)}<span><b>${t(`${open.length} ทัวร์นาเมนต์เปิดรับสมัคร`,`${open.length} tournaments open for entries`)}</b><small>${t('สนามและผู้เล่นจัดได้ สมัครทั้งทีมแล้วหารค่าสมัครกับเพื่อน','Hosted by venues and players. Enter as a team and split the fee.')}</small></span><u>${t('ดูทั้งหมด','See all')}</u></button>`:''})()}
    <div class="chips">${['all',...Object.keys(SPORTS)].map(s=>`<button class="chip ${UI.sport===s?'on':''}" data-a="sport" data-s="${s}">${s==='all'?t('ทั้งหมด','All'):SPORTS[s].icon+' '+sportL(s)}</button>`).join('')}</div>
    ${dateStrip(UI.date,'date')}
    <div class="sec-h"><h2>${t('สนามใกล้','Venues near')} ${esc(locName())}</h2><span>${fmtDate(UI.date)}</span></div>
@@ -373,7 +409,7 @@ function areaSuggest(q){
 }
 /* --- venue --- */
 function timetable(v){
-  const s=UI.sel;const LAB={free:t('ว่าง','Free'),booked:t('เต็ม','Full'),queued:t('ในคิว','Queued'),mine:t('ของคุณ','Yours'),blocked:t('ปิด','Closed'),past:''};
+  const s=UI.sel;const LAB={free:t('ว่าง','Free'),booked:t('เต็ม','Full'),queued:t('ในคิว','Queued'),mine:t('ของคุณ','Yours'),blocked:t('ปิด','Closed'),tourn:t('แข่งขัน','Event'),past:''};
   const cells=HOURS.map(h=>`<div class="gt">${hh(h)}</div>`+vx(v,'courts').map((_,c)=>{
     let st=slotState(v.id,c,UI.date,h);const sel=s&&s.court===c&&s.hours.includes(h);
     if(st==='booked'&&inQueue(v.id,c,UI.date,h))st='queued';
@@ -413,14 +449,15 @@ function venueView(){
      :(UI.vtab==='info'?`<button class="btn block" data-a="vtab" data-t="time">${t('ดูตารางเวลาว่าง','See free times')}</button>`:`<div class="cta-hint">${hint}</div>`)}</div>`;
 }
 /* --- checkout / pay / success --- */
-const coAmounts=()=>{const c=UI.co,v=V(c.venue),base=pp(v,c.court)*c.hours.length,per=sumPrice(v,c.court,c.hours),dm=base-per,disc=D.firstUsed?0:50,total=per-disc,
-  players=(c.split&&UI.invite.length)?UI.invite.length+1:1;return {v,base,dm,per,disc,total,players,today:Math.ceil(total/players)}};
+const coAmounts=()=>{const c=UI.co,v=V(c.venue),base=pp(v,c.court)*c.hours.length,per=sumPrice(v,c.court,c.hours),dm=base-per,disc=D.firstUsed?0:50,fee=feeOf(per-disc),total=per-disc+fee,
+  players=(c.split&&UI.invite.length)?UI.invite.length+1:1;return {v,base,dm,per,disc,fee,total,players,today:Math.ceil(total/players)}};
 function checkout(){
-  const c=UI.co,{v,base,dm,disc,total,players,today}=coAmounts(),n=c.hours.length;
+  const c=UI.co,{v,base,dm,disc,fee,total,players,today}=coAmounts(),n=c.hours.length;
   const pms=[['promptpay','PromptPay QR',t('สแกนจ่ายผ่านแอปธนาคาร','Scan with any banking app'),'#113566','QR'],['card',t('บัตรเครดิต/เดบิต','Credit/debit card'),'Visa · Mastercard · JCB','#1C2B4A','CARD'],['truemoney','TrueMoney Wallet',t('จ่ายผ่านวอลเล็ต','Pay with your wallet'),'#E8611A','TMN']];
   const priceCard=`<div class="card"><h3 style="margin-bottom:6px">${t('สรุปยอด','Price summary')}</h3><div class="row"><span>${t('ค่าสนาม','Court fee')} ${baht(pp(v,c.court))} × ${n} ${HR(n)}</span><span>${baht(base)}</span></div>
     ${dm?`<div class="row"><span>${t('DayMatch ลดช่วงกลางวัน 20%','DayMatch daytime 20% off')}</span><span class="disc">-${baht(dm)}</span></div>`:''}
     ${disc?`<div class="row"><span>${t('ส่วนลดจองครั้งแรก','First-booking discount')}</span><span class="disc">-${baht(disc)}</span></div>`:''}
+    <div class="row"><span>${t('ค่าบริการชำระเงิน 2.5%','Payment service fee 2.5%')}</span><span>${baht(fee)}</span></div>
     ${players>1?`<div class="row"><span>${t('รวมทั้งหมด','Total')}</span><span>${baht(total)}</span></div><div class="row"><span>${t(`หาร ${players} คน`,`Split ${players} ways`)}</span><span>${baht(today)} ${t('/คน','each')}</span></div>`:''}
     <div class="row total"><span>${players>1?t('คุณจ่ายวันนี้','You pay today'):t('ชำระวันนี้','Pay today')}</span><span>${baht(today)}</span></div>
     ${canCancel(c.date,c.hours)?`<div class="note">${ic('shield',16)}<span>${t('ยกเลิกได้ถึง 24 ชม. ก่อนเวลาเล่น คืนเงินเต็มจำนวน หลังจากนั้นยกเลิกไม่ได้','Cancel up to 24 hrs before play for a full refund. No cancellations after that.')}</span></div>`:`<div class="note amber">${ic('lock',16)}<span>${t('การจองนี้เริ่มภายใน 24 ชม. ชำระเงินแล้วจะยกเลิกไม่ได้','This booking starts within 24 hrs, so it cannot be cancelled once paid.')}</span></div>`}
@@ -509,7 +546,7 @@ function matchtime(){
    </div><div><div class="sec-h"><h2>${t('ตารางว่าง 7 วัน','7-day availability')}</h2><span>${t('จำนวนคนที่ว่าง','People free')}</span></div>
    <div class="card" style="padding:12px"><div class="mtgrid"><div></div>${days.map(d=>{const x=parse(d);return `<div class="h">${d===TODAY?todayL():dayS(x.getDay())}<br><b style="color:var(--ink)">${x.getDate()}</b></div>`}).join('')}${cells}</div></div></div></div></div>`;
 }
-function playSwitch(a){return `<div class="seg" style="max-width:520px;margin-top:0"><button class="${a==='mt'?'on':''}" data-a="tab" data-t="matchtime">MatchTime · ${t('นัดเพื่อน','friends')}</button><button class="${a==='mm'?'on':''}" data-a="tab" data-t="matchmake">MatchMake · ${t('หาคนเล่น','find players')}</button></div>`}
+function playSwitch(a){return `<div class="seg" style="max-width:560px;margin-top:0"><button class="${a==='mt'?'on':''}" data-a="tab" data-t="matchtime">MatchTime</button><button class="${a==='mm'?'on':''}" data-a="tab" data-t="matchmake">MatchMake</button><button class="${a==='tn'?'on':''}" data-a="tab" data-t="tournaments">${t('ทัวร์นาเมนต์','Tournaments')}</button></div>`}
 function streakCard(){const on=playedThisWeek(),n=streakN();
   const dots=Array.from({length:8},(_,i)=>{const lit=i===7?on:i>=7-STREAK_BASE;return `<i class="${lit?'on':''} ${i===7?'now':''}" title="${i===7?t('สัปดาห์นี้','This week'):''}"></i>`}).join('');
   return `<div class="card streak"><div class="vrow"><h3>${ic('flame',18)}${t(`Streak ของกลุ่ม ${n} สัปดาห์ติดต่อกัน`,`Group streak: ${n} weeks in a row`)}</h3><button class="tchip" data-a="shareStreak">${t('แชร์','Share')}</button></div>
@@ -544,6 +581,67 @@ function matchmake(){
    <div class="sec-h"><h2>${t('เกมที่เปิดรับคน 7 วันนี้','Open games, next 7 days')}</h2><span>${games.length} ${t('เกม','games')}</span></div>
    <div class="bgrid">${games.map(card).join('')||`<div class="empty">${t('ยังไม่มีเกมของกีฬานี้','No open games for this sport yet')}</div>`}</div></div>`;
 }
+/* --- tournaments --- */
+function tCard(x){const v=V(x.venue),dd=parse(x.date),n=tCount(x),mine=myTeam(x);
+  return `<div class="bk game" role="button" tabindex="0" data-a="openT" data-t="${x.id}"><div class="bk-top"><div class="datebox" style="background:#FFF4D6;color:#8A5A00"><small>${dayS(dd.getDay())}</small><b>${dd.getDate()}</b></div><div style="min-width:0;flex:1"><h3>${esc(tName(x))}</h3><div class="mut sm-t">${SPORTS[x.sport].icon} ${vName(v)} · ${hh(x.h)}–${hh(x.h+x.hours)}</div></div>
+   <span class="badge ${x.host==='venue'?'g':''}">${x.host==='venue'?t('สนามจัด','Venue'):t('ผู้เล่นจัด','Player')}</span></div>
+   <div class="fill"><i style="width:${n/x.cap*100}%;background:#E8A317"></i></div><div class="vrow sm-t" style="margin-top:6px"><span>${t(`${n}/${x.cap} ทีม · แพ้คัดออก`,`${n}/${x.cap} teams · knockout`)}</span><b>${x.fee?baht(x.fee)+`<small class="mut"> /${t('ทีม','team')}</small>`:t('ฟรี','Free')}</b></div>
+   <div class="badges">${x.status==='pending'?`<span class="badge a">${t('รอสนามยืนยัน','Awaiting venue')}</span>`:''}${x.status==='live'?`<span class="badge">${t('กำลังแข่ง / มีผลแล้ว','In play / results')}</span>`:''}${mine?`<span class="badge g">${ic('check',12)} ${esc(mine.team)}</span>`:''}${x.mine?`<span class="badge" style="background:var(--blue-l);color:var(--blue)">${t('คุณเป็นผู้จัด','You host')}</span>`:''}</div></div>`}
+function tournaments(){
+  const list=(D.tourns||[]).filter(x=>x.status!=='declined'&&(UI.tSport==='all'||x.sport===UI.tSport)).sort((a,b)=>(a.date+a.h).localeCompare(b.date+b.h));
+  const mine=list.filter(x=>myTeam(x)||x.mine),rest=list.filter(x=>!(myTeam(x)||x.mine));
+  return `<div class="wrap"><header class="top"><div><div class="hello">${t('ทัวร์นาเมนต์','Tournaments')}</div><h1>${t('แข่งกับทีมอื่นใกล้ตัว','Play other teams near you')}</h1></div>${topAct()}</header>
+   ${playSwitch('tn')}
+   <p class="mut" style="font-size:15px;margin:2px 0 6px">${t('สนามหรือผู้เล่นจัดการแข่งขันแบบแพ้คัดออก สมัครทั้งทีมแล้วหารค่าสมัครกับเพื่อน หรือจัดทัวร์นาเมนต์ของกลุ่มคุณเองได้','Knockout events hosted by venues or players. Enter as a team and split the fee, or host one for your own group.')}</p>
+   <button class="btn block" data-a="tNew" style="margin:6px 0 4px">${ic('plus',16)} ${t('จัดทัวร์นาเมนต์ของคุณ','Host your own tournament')}</button>
+   ${mine.length?`<div class="sec-h"><h2>${t('ของคุณ','Yours')}</h2></div><div class="bgrid">${mine.map(tCard).join('')}</div>`:''}
+   <div class="chips">${['all',...Object.keys(SPORTS)].map(x=>`<button class="chip ${UI.tSport===x?'on':''}" data-a="tSport" data-s="${x}">${x==='all'?t('ทุกกีฬา','All sports'):SPORTS[x].icon+' '+sportL(x)}</button>`).join('')}</div>
+   <div class="sec-h"><h2>${t('เปิดรับสมัครและกำลังแข่ง','Open and in play')}</h2><span>${rest.length}</span></div>
+   <div class="bgrid">${rest.map(tCard).join('')||`<div class="empty">${t('ยังไม่มีทัวร์นาเมนต์ของกีฬานี้','No tournaments for this sport yet')}</div>`}</div></div>`;
+}
+function bracketHTML(x){const {rounds,champion}=bracket(x),manage=canManage(x)&&x.status==='live',nm=(z)=>z===null?`<i class="mut">BYE</i>`:z===undefined?`<i class="mut">${t('รอผล','TBD')}</i>`:esc(z);
+  const rname=(r,n)=>n-r===1?t('ชิงชนะเลิศ','Final'):n-r===2?t('รองชนะเลิศ','Semi-finals'):n-r===3?t('รอบ 8 ทีม','Quarter-finals'):t(`รอบ ${2**(n-r)} ทีม`,`Round of ${2**(n-r)}`);
+  return `<div class="bracket">${rounds.map((ms,r)=>`<div class="bcol"><small class="mut">${rname(r,rounds.length)}</small>${ms.map(m=>`<div class="bmatch">${[0,1].map(side=>{const team=side?m.b:m.a,won=m.w===side,can=manage&&m.a&&m.b&&m.w==null;return `<${can?'button':'div'} class="bteam ${won?'won':''} ${m.w!=null&&!won?'lost':''}" ${can?`data-a="tWin" data-t="${x.id}" data-k="${m.key}" data-s="${side}"`:''}>${nm(team)}${won?ic('check',14):''}</${can?'button':'div'}>`}).join('')}</div>`).join('')}</div>`).join('')}</div>
+   ${champion?`<div class="note green">${ic('trophy',16)}<span>${t('แชมป์','Champion')}: <b>${esc(champion)}</b></span></div>`:manage?`<p class="mut sm-t">${t('แตะชื่อทีมที่ชนะในแต่ละคู่เพื่อบันทึกผล','Tap the winning team in each match to record the result')}</p>`:''}`}
+function tournDetail(x){const v=V(x.venue),n=tCount(x),mine=myTeam(x),full=n>=x.cap,teams=tTeams(x);
+  const host=x.host==='venue'?vName(v):(x.mine?t('คุณ (Nice)','You (Nice)'):x.hostName[lg()]);
+  return `<div class="card"><div class="vrow"><h2>${esc(tName(x))}</h2><span class="badge ${x.host==='venue'?'g':''}">${x.host==='venue'?t('สนามจัด','Hosted by venue'):t('ผู้เล่นจัด','Hosted by a player')}</span></div>
+   <ul class="list"><li><span class="mut">${t('สนาม','Venue')}</span><span>${vName(v)}</span></li><li><span class="mut">${t('วันเวลา','When')}</span><span>${fmtLong(x.date)} · ${hh(x.h)}–${hh(x.h+x.hours)}</span></li>
+   <li><span class="mut">${t('ผู้จัด','Host')}</span><span>${esc(host)}</span></li><li><span class="mut">${t('รูปแบบ','Format')}</span><span>${t(`แพ้คัดออก ${x.cap} ทีม`,`Knockout, ${x.cap} teams`)}</span></li>
+   <li><span class="mut">${t('ค่าสมัคร','Entry fee')}</span><span>${x.fee?baht(x.fee)+' /'+t('ทีม','team'):t('ฟรี','Free')}</span></li><li><span class="mut">${t('รางวัล','Prize')}</span><span>${esc(x.prize[lg()])}</span></li></ul>
+   <div class="fill"><i style="width:${n/x.cap*100}%;background:#E8A317"></i></div><p class="sm-t">${t(`สมัครแล้ว ${n}/${x.cap} ทีม`,`${n}/${x.cap} teams entered`)}</p>
+   ${x.status==='pending'?`<div class="note amber">${ic('clock',16)}<span>${t('รอสนามยืนยันการจองสนามสำหรับวันแข่ง เมื่อยืนยันแล้วจะเปิดรับสมัครทีม','Waiting for the venue to confirm the pitch booking. Entries open once confirmed.')}</span></div>${x.mine&&x.venue!==OWNER_V?`<button class="btn ghost block" data-a="tSimOk" data-t="${x.id}">${t('จำลอง: สนามยืนยัน','Simulate: venue confirms')}</button>`:''}`:''}
+   ${x.status==='open'&&!mine&&!full?`<button class="btn block" data-a="tJoin" data-t="${x.id}">${ic('trophy',16)} ${t('สมัครทีม','Enter a team')} ${x.fee?baht(x.fee+feeOf(x.fee)):''}</button>`:''}
+   ${mine?`<div class="note green">${ic('check',16)}<span>${t(`ทีม ${esc(mine.team)} สมัครแล้ว · จ่าย ${baht(mine.paid)}${mine.split>1?` (คนละ ${baht(mine.paid)})`:''}`,`${esc(mine.team)} is in · paid ${baht(mine.paid)}${mine.split>1?' each':''}`)}</span></div>`:''}
+   ${canManage(x)&&x.status==='open'?`<button class="btn dark block" data-a="tDraw" data-t="${x.id}">${t('ปิดรับสมัครและจับสลาก','Close entries and make the draw')}</button>`:''}
+   <div class="note">${ic('shield',16)}<span>${t('ถอนทีมได้ถึง 24 ชม. ก่อนแข่ง คืนเงินเต็มจำนวนภายใน 7 วันทำการ สนามสำรองสนามไว้ตลอดช่วงแข่ง','Withdraw up to 24 hrs before the start for a full refund within 7 working days. The venue holds the pitches for the whole event.')}</span></div></div>
+   ${x.status==='live'?`<div class="card"><h3>${t('สายการแข่งขัน','Bracket')}</h3>${bracketHTML(x)}</div>`:`<div class="card"><h3>${t('ทีมที่สมัคร','Teams entered')}</h3><div class="fac">${teams.map(z=>`<span>${esc(z)}</span>`).join('')||`<span class="mut">${t('ยังไม่มีทีม','No teams yet')}</span>`}</div></div>`}`}
+function tournView(){const x=(D.tourns||[]).find(z=>z.id===UI.tid);if(!x)return tournaments();return `${bar(t('ทัวร์นาเมนต์','Tournament'),`${vName(V(x.venue))} · ${fmtDate(x.date)}`)}<div class="wrap narrow">${tournDetail(x)}</div>`}
+function openTourn(id){UI.tid=id;go('tourn')}
+function ownerTourn(){const v=V(OWNER_V),mine=(D.tourns||[]).filter(x=>x.venue===OWNER_V),req=mine.filter(x=>x.status==='pending'),rest=mine.filter(x=>x.status!=='pending'&&x.status!=='declined'),sel=mine.find(x=>x.id===UI.tOpen);
+  return ownerShell(`${req.length?`<div class="card"><h3>${t('คำขอจัดทัวร์นาเมนต์จากผู้เล่น','Player requests to host here')}</h3>${req.map(x=>`<div class="qrow"><div><b>${esc(tName(x))}</b><div class="mut sm-t">${esc(x.hostName[lg()])} · ${fmtDate(x.date)} ${hh(x.h)}–${hh(x.h+x.hours)} · ${tCourts(x).map(c=>court(v,c)).join(', ')} · ${t(`${x.cap} ทีม`,`${x.cap} teams`)}</div></div><div style="display:flex;gap:8px"><button class="btn sm" data-a="tApprove" data-t="${x.id}">${t('ยืนยันและสำรองสนาม','Approve and hold pitch')}</button><button class="btn ghost sm" data-a="tDecline" data-t="${x.id}">${t('ปฏิเสธ','Decline')}</button></div></div>`).join('')}</div>`:''}
+   <div class="card"><div class="vrow"><h3>${t('ทัวร์นาเมนต์ที่สนามของคุณ','Tournaments at your venue')}</h3><button class="btn sm" data-a="tNew" data-host="venue">${ic('plus',16)} ${t('สร้างทัวร์นาเมนต์','Create tournament')}</button></div>
+   ${rest.map(x=>`<div class="qrow"><div><b>${esc(tName(x))}</b><div class="mut sm-t">${x.host==='venue'?t('สนามจัด','Venue-hosted'):t('ผู้เล่นจัด','Player-hosted')} · ${fmtDate(x.date)} ${hh(x.h)}–${hh(x.h+x.hours)} · ${t(`${tCount(x)}/${x.cap} ทีม`,`${tCount(x)}/${x.cap} teams`)}</div></div><button class="btn ghost sm" data-a="oOpenT" data-t="${x.id}">${t('จัดการ','Manage')}</button></div>`).join('')||`<p class="mut">${t('ยังไม่มีทัวร์นาเมนต์','No tournaments yet')}</p>`}
+   <p class="mut sm-t" style="margin-top:8px">${t('ช่วงแข่งขันถูกสำรองในตารางจองอัตโนมัติ ผู้เล่นเห็นเป็น "แข่งขัน"','Event hours are held in your schedule automatically; players see them as "Event".')}</p></div>
+   ${sel?tournDetail(sel):''}`)}
+function tSheet(){const f=UI.tDraft,venues=f.host==='venue'?[V(OWNER_V)]:VENUES;
+  openSheet(`<h2>${f.host==='venue'?t('สร้างทัวร์นาเมนต์ที่สนาม','Create a venue tournament'):t('จัดทัวร์นาเมนต์ของคุณ','Host your own tournament')}</h2><div class="sub">${f.host==='venue'?t('สำรองทุกสนามตลอดช่วงแข่ง แล้วเปิดรับสมัครทีม','Holds every pitch for the event, then opens entries'):t('ส่งคำขอให้สนามยืนยันการจองสนามก่อน แล้วเปิดรับสมัครทีม','The venue confirms the pitch booking first, then entries open')}</div>
+   <label class="field"><span>${t('ชื่อทัวร์นาเมนต์','Tournament name')}</span><input id="tname" maxlength="40" value="${esc(f.name)}" placeholder="${t('เช่น ICT Freshy Cup','e.g. ICT Freshy Cup')}"></label>
+   ${f.host==='venue'?'':`<div class="field"><span>${t('สนาม','Venue')}</span><div class="weeks" style="flex-wrap:wrap;margin-top:0">${venues.map(v=>`<button class="${f.venue===v.id?'on':''}" data-a="tF" data-k="venue" data-v="${v.id}">${SPORTS[v.sport].icon} ${vName(v)}</button>`).join('')}</div></div>`}
+   <div class="field"><span>${t('วันแข่ง','Date')}</span>${dateStrip(f.date,'tFdate')}</div>
+   <div class="field"><span>${t('เวลาเริ่ม','Start time')}</span><div class="weeks" style="flex-wrap:wrap;margin-top:0">${[10,13,16,18].map(h=>`<button class="${f.h===h?'on':''}" data-a="tF" data-k="h" data-v="${h}">${hh(h)}</button>`).join('')}</div></div>
+   <div class="field"><span>${t('จำนวนทีม','Teams')}</span><div class="weeks" style="margin-top:0">${[4,8,16].map(n=>`<button class="${f.cap===n?'on':''}" data-a="tF" data-k="cap" data-v="${n}">${n}</button>`).join('')}</div></div>
+   <div class="field"><span>${t('ค่าสมัครต่อทีม','Entry fee per team')}</span><div class="weeks" style="margin-top:0">${[0,300,700,1400].map(n=>`<button class="${f.fee===n?'on':''}" data-a="tF" data-k="fee" data-v="${n}">${n?baht(n):t('ฟรี','Free')}</button>`).join('')}</div></div>
+   <label class="field"><span>${t('รางวัล','Prize')}</span><input id="tprize" maxlength="60" value="${esc(f.prize)}" placeholder="${t('เช่น ถ้วยรางวัล','e.g. Trophy')}"></label>
+   <button class="btn block" data-a="tCreate">${f.host==='venue'?t('สร้างและเปิดรับสมัคร','Create and open entries'):t('ส่งคำขอให้สนาม','Send request to venue')}</button>`)}
+function tJoinSheet(x){const f=UI.tJoin,total=x.fee+feeOf(x.fee),each=Math.ceil(total/(f.members.length+1));
+  openSheet(`<h2>${t('สมัครทีม','Enter a team')}</h2><div class="sub">${esc(tName(x))} · ${fmtDate(x.date)} ${hh(x.h)}</div>
+   <label class="field"><span>${t('ชื่อทีม','Team name')}</span><input id="tteam" maxlength="28" value="${esc(f.team)}"></label>
+   <div class="field"><span>${t('สมาชิกทีม (จาก MatchTime)','Team members (from MatchTime)')}</span><div class="friends" style="margin:0;padding:4px 0">${FRIENDS.map(fr=>`<button class="fr ${f.members.includes(fr.id)?'on':''}" data-a="tMem" data-f="${fr.id}"><div class="av" style="background:${fr.c}">${fr[lg()].slice(0,1)}</div>${fr[lg()]}</button>`).join('')}</div></div>
+   <div class="card">${x.fee?`<div class="row"><span>${t('ค่าสมัคร','Entry fee')}</span><span>${baht(x.fee)}</span></div><div class="row"><span>${t('ค่าบริการชำระเงิน 2.5%','Payment service fee 2.5%')}</span><span>${baht(feeOf(x.fee))}</span></div>
+    ${f.members.length?`<button class="toggle" data-a="tSplit" style="margin:8px 0"><div><b>${t('หารค่าสมัครในทีม','Split the fee in the team')}</b><div class="mut sm-t">${t(`คนละ ${baht(each)} เพื่อนจ่ายผ่านลิงก์`,`${baht(each)} each, friends pay from a link`)}</div></div><span class="sw ${f.split?'on':''}"></span></button>`:''}
+    <div class="row total"><span>${t('คุณจ่ายวันนี้','You pay today')}</span><span>${baht(f.split&&f.members.length?each:total)}</span></div>`:`<p class="sm-t">${t('ทัวร์นาเมนต์นี้สมัครฟรี','This tournament is free to enter')}</p>`}</div>
+   <button class="btn block" data-a="tPay" data-t="${x.id}">${x.fee?t('จ่ายและสมัคร','Pay and enter'):t('สมัครทีม','Enter team')}</button>`)}
 function mtVenues(){
   const {d,h}=UI.mt;const list=sortVenues(VENUES.filter(v=>v.sport===UI.mtSport)).map(v=>({v,c:firstFreeCourt(v.id,d,h)}));
   return `${bar(t('สนามว่างช่วงนี้','Venues free at this time'),`${fmtLong(d)} · ${hh(h)}–${hh(h+1)}`)}<div class="wrap">
@@ -555,7 +653,7 @@ function mtVenues(){
 function profile(){
   const n=D.bookings.length,hrs=D.bookings.reduce((a,b)=>a+b.hours.length*(b.repeat||1),0);
   return `<div class="wrap narrow"><header class="top"><h1>${t('โปรไฟล์','Profile')}</h1>${topAct()}</header>
-   <div class="prof"><div class="avatar">N</div><div><h2>Nice</h2><div class="mut" style="font-size:15px">${t('นักศึกษา ม.มหิดล · ฟุตบอล','Mahidol University student · Football')}</div></div></div>
+   ${D.auth?'':`<div class="note green" style="margin:0 0 12px">${ic('info',16)}<span>${t('คุณกำลังดูแบบยังไม่เข้าสู่ระบบ ดูสนามและเวลาว่างได้ทั้งหมด ระบบจะให้เข้าสู่ระบบตอนชำระเงิน','You are browsing as a guest. You can see every venue and free time; sign-in is only needed to pay.')}</span></div>`}<div class="prof"><div class="avatar">N</div><div><h2>Nice</h2><div class="mut" style="font-size:15px">${t('นักศึกษา ม.มหิดล · ฟุตบอล','Mahidol University student · Football')}</div></div></div>
    <div class="stats"><div class="stat"><b>${n}</b><small>${t('การจอง','Bookings')}</small></div><div class="stat"><b>${hrs}</b><small>${t('ชั่วโมงที่จอง','Hours booked')}</small></div><div class="stat"><b>${D.friends.length}</b><small>${t('เพื่อนในกลุ่ม','Friends')}</small></div></div>
    ${streakCard()}${jerseyCard()}
    <div class="menu"><button data-a="club">${ic('gift')}<span style="flex:1">BookMatch Affiliate<br><small class="mut">${D.club?t(`${clubName(D.club)} · ชมรมได้เครดิต 20 บาทเมื่อคุณจองครั้งแรก`,`${clubName(D.club)} · your club gets ฿20 on your first booking`):t('ยังไม่ได้ใส่รหัสชมรม','No club code yet')}</small></span></button>
@@ -565,12 +663,12 @@ function profile(){
     <button data-a="toOwner">${ic('swap')}<span style="flex:1">${t('สลับเป็นเจ้าของสนาม','Switch to venue owner')}<br><small class="mut">${t('ดูมุมมองของคุณ John','See John’s view')}</small></span></button>
     <button data-a="scope">${ic('info')}<span style="flex:1">${t('ขอบเขตของต้นแบบ','Prototype scope')}</span></button>
     <button data-a="reset">${ic('reset')}<span style="flex:1">${t('รีเซ็ตข้อมูลตัวอย่าง','Reset sample data')}</span></button>
-    <button data-a="logout" style="color:var(--red)">${ic('logout')}<span style="flex:1">${t('ออกจากระบบ','Sign out')}</span></button></div>
+    ${D.auth?`<button data-a="logout" style="color:var(--red)">${ic('logout')}<span style="flex:1">${t('ออกจากระบบ','Sign out')}</span></button>`:`<button data-a="toLogin" style="color:var(--brand)">${ic('user')}<span style="flex:1">${t('เข้าสู่ระบบหรือสมัครสมาชิก','Sign in or sign up')}</span></button>`}</div>
    <p class="mut" style="font-size:13px;text-align:center">${t('BookMatch ต้นแบบสำหรับวิชา ITDS294 · ข้อมูลทั้งหมดเป็นข้อมูลสมมติ','BookMatch prototype for ITDS294 · all data is fictional')}</p></div>`;
 }
 
 /* ============ owner views ============ */
-function oState(c,d,h){const k=skey(OWNER_V,c,d,h);const m=mineAt(OWNER_V,c,d,h);
+function oState(c,d,h){const k=skey(OWNER_V,c,d,h);const m=mineAt(OWNER_V,c,d,h);const tt=tournAt(OWNER_V,c,d,h);if(tt&&!m)return {s:'tourn',tid:tt.id,name:tName(tt)};
   if(m)return {s:'ob',name:'Nice',src:'app',paid:true};
   if(D.blocks[k])return {s:'blocked'};
   if(D.walkins[k])return {s:D.walkins[k].src==='phone'?'oc':'ow',name:D.walkins[k].name,src:D.walkins[k].src,paid:false};
@@ -587,7 +685,7 @@ function ownerStats(){
   return {cap,today:dayHours(TODAY),rev,app,appN,dmRev,dmN,qfRev,qfN,src,week};
 }
 function ownerShell(inner){
-  const v=V(OWNER_V);const tabs=[['overview','chart',t('ภาพรวม','Overview')],['schedule','grid',t('ตารางจอง','Schedule')],['queue','queue','MatchQueue'],['settings','gear',t('ตั้งค่าและแพ็กเกจ','Settings & plan')]];
+  const v=V(OWNER_V);const tabs=[['overview','chart',t('ภาพรวม','Overview')],['schedule','grid',t('ตารางจอง','Schedule')],['queue','queue','MatchQueue'],['tourn','trophy',t('ทัวร์นาเมนต์','Tournaments')],['settings','gear',t('ตั้งค่าและแพ็กเกจ','Settings & plan')]];
   return `<div class="ohead"><div class="wrap"><div class="brand"><div class="logo-m" style="background:var(--lime);color:var(--ink)">B</div><div style="min-width:0"><b>BookMatch for Venues</b><small>${vName(v)} · ${t('สวัสดีครับ คุณ John','Hello, John')}</small></div></div>
    <div style="display:flex;gap:8px">${langBtn('dark')}<button class="btn sm" data-a="toPlayer">${ic('swap',16)} ${t('มุมมองผู้เล่น','Player view')}</button><button class="btn sm" data-a="logout" aria-label="${t('ออกจากระบบ','Sign out')}">${ic('logout',16)}</button></div></div></div>
   <div class="wrap"><div class="otabs">${tabs.map(([k,i,l])=>`<button class="${UI.oTab===k?'on':''}" data-a="oTab" data-t="${k}">${ic(i,16)}${l}</button>`).join('')}</div><div class="obody">${inner}</div></div>`;
@@ -607,18 +705,18 @@ function ownerOverview(){
     <div class="note green">${ic('info',16)}<span>${t('สายโทรเข้าลดลงเพราะลูกค้าเห็นเวลาว่างเองในแอป','Fewer phone calls, because customers can see free times in the app.')}</span></div></div></div>
    <div class="card"><div class="vrow"><h3>${t('การจองถัดไปวันนี้','Next bookings today')}</h3><button class="btn ghost sm" data-a="oTab" data-t="schedule">${t('ดูตารางทั้งหมด','Full schedule')}</button></div><ul class="list">${next.slice(0,6).map(n=>`<li><span>${hh(n.h)} · ${court(v,n.c)} · ${n.name}</span><span class="badge ${n.src==='app'?'g':''}">${srcL(n.src)}</span></li>`).join('')||`<li><span class="mut">${t('ไม่มีการจองเหลือวันนี้','No more bookings today')}</span></li>`}</ul></div>`);
 }
-function roiCard(s){const com=s.app*0.07,sub=990,net=s.app-com,mult=(s.app/(com+sub)).toFixed(1);
-  return `<div class="card roi"><div class="vrow" style="align-items:flex-start;flex-wrap:wrap"><div><small>${t('รายได้ที่ BookMatch นำมาให้คุณเดือนนี้','Revenue BookMatch brought you this month')}</small><div class="roi-big">${baht(s.app)}</div><span class="mut sm-t">${t(`${s.appN} ชั่วโมงที่ลูกค้าจองและจ่ายผ่านแอป ถึง ${fmtDate(TODAY)}`,`${s.appN} hours booked and paid in the app, to ${fmtDate(TODAY)}`)}</span></div>
-   <span class="badge g" style="font-size:14px">${t(`คุ้มค่า ${mult} เท่าของค่าใช้จ่าย`,`${mult}× what you pay`)}</span></div>
+function roiCard(s){const free=s.app*PLANS.free.rate,pro=proMonthly()+s.app*PLANS.pro.rate,best=pro<free?'pro':'free',save=Math.abs(free-pro),cur=D.owner.plan==='pro'?'pro':'free';
+  return `<div class="card roi"><div class="vrow" style="align-items:flex-start;flex-wrap:wrap"><div><small>${t('BookMatch หามาให้เดือนนี้','What BookMatch brought you this month')}</small><div class="roi-big">${baht(s.app)}</div><span class="mut sm-t">${t(`${s.appN} การจองที่ลูกค้าจองและจ่ายผ่านแอป ถึง ${fmtDate(TODAY)}`,`${s.appN} bookings made and paid in the app, to ${fmtDate(TODAY)}`)}</span></div>
+   <span class="badge g" style="font-size:14px">${t(`แผนปัจจุบัน: ${cur==='pro'?'Pro':'Free'}`,`Current plan: ${cur==='pro'?'Pro':'Free'}`)}</span></div>
    <div class="roi-grid"><div><small>${t('MatchQueue เติมช่วงที่หลุดจอง','MatchQueue refilled cancellations')}</small><b>${baht(s.qfRev)}</b><span>${s.qfN} ${t('ครั้ง','slots')}</span></div>
    <div><small>${t('DayMatch ช่วงกลางวัน','DayMatch daytime')}</small><b>${baht(s.dmRev)}</b><span>${s.dmN} ${t('ชั่วโมง','hrs')}</span></div>
-   <div><small>${t('ค่าคอมมิชชัน 7%','7% commission')}</small><b>-${baht(com)}</b><span>${t('หักเมื่อมีการจองจริง','only on real bookings')}</span></div>
-   <div><small>${t('ค่าสมาชิก','Subscription')}</small><b>฿0</b><span>${t(`ช่วงทดลอง (หลังจากนั้น ฿${sub})`,`trial (then ฿${sub})`)}</span></div></div>
-   <div class="note green">${ic('info',16)}<span>${t(`เห็นผลก่อนแล้วค่อยจ่าย: หลังหักค่าคอมมิชชันคุณได้ ${baht(net)} และแม้จ่ายค่าสมาชิกเต็มราคา BookMatch ยังนำรายได้มาให้ ${mult} เท่าของค่าใช้จ่าย`,`See results before you pay: after commission you keep ${baht(net)}, and even at the full subscription BookMatch brings in ${mult}× what it costs.`)}</span></div></div>`}
+   <div class="${best==='free'?'best':''}"><small>${t('ถ้าใช้แผน Free','On the Free plan')}</small><b>${baht(free)}</b><span>${t('คอมมิชชัน 10% ไม่มีค่ารายเดือน','10% commission, no monthly fee')}</span></div>
+   <div class="${best==='pro'?'best':''}"><small>${t('ถ้าใช้แผน Pro','On the Pro plan')}</small><b>${baht(pro)}</b><span>${t(`${baht(proMonthly())} + คอมมิชชัน 5%`,`${baht(proMonthly())} + 5% commission`)}</span></div></div>
+   <div class="note green">${ic('info',16)}<span>${t(`เดือนนี้แผน ${best==='pro'?'Pro':'Free'} ถูกกว่า ${baht(save)} ค่าคอมมิชชันคิดเฉพาะการจองที่ BookMatch หามาให้ การจองทางโทรศัพท์และหน้าสนามไม่มีค่าใช้จ่าย`,`This month the ${best==='pro'?'Pro':'Free'} plan is ${baht(save)} cheaper. Commission applies only to bookings BookMatch brought in; phone and walk-in bookings cost nothing.`)}</span>${best!==cur?`<button class="tchip" data-a="setPlan" data-p="${best}" style="margin-left:auto">${t(`เปลี่ยนเป็น ${best==='pro'?'Pro':'Free'}`,`Switch to ${best==='pro'?'Pro':'Free'}`)}</button>`:''}</div></div>`}
 function ownerSchedule(){
   const v=V(OWNER_V),d=UI.oDate;
   const cells=HOURS.map(h=>`<div class="gt">${hh(h)}</div>`+v.th.courts.map((_,c)=>{const o=oState(c,d,h);const past=d===TODAY&&h<=nowH();
-    const lab=o.s==='free'?(past?'':t('+ ว่าง','+ Free')):o.s==='blocked'?t('ปิดซ่อม','Maintenance'):esc(o.name);return `<button class="cell ${o.s}" ${past&&o.s==='free'?'disabled style="opacity:.4"':''} data-a="oCell" data-c="${c}" data-h="${h}" title="${lab}">${lab}</button>`}).join('')).join('');
+    const lab=o.s==='free'?(past?'':t('+ ว่าง','+ Free')):o.s==='blocked'?t('ปิดซ่อม','Maintenance'):o.s==='tourn'?t('🏆 แข่งขัน','🏆 Event'):esc(o.name);return `<button class="cell ${o.s}" ${past&&o.s==='free'?'disabled style="opacity:.4"':''} data-a="oCell" data-c="${c}" data-h="${h}" title="${lab}">${lab}</button>`}).join('')).join('');
   return ownerShell(`<div class="card"><div class="vrow" style="flex-wrap:wrap"><h3>${t('ตารางจอง','Schedule:')} ${fmtLong(d)}</h3><div class="legend" style="margin:0"><span><i style="background:#DCEFE4"></i>BookMatch</span><span><i style="background:#E7EEF9"></i>${t('โทรจอง','Phone')}</span><span><i style="background:#F1EAF8"></i>${t('หน้าสนาม','Walk-in')}</span><span><i style="background:#33413A"></i>${t('ปิด','Closed')}</span></div></div>
    ${dateStrip(d,'oDate')}<p class="mut sm-t" style="margin:8px 0 12px">${t('แตะช่องว่างเพื่อบันทึกการจองที่รับทางโทรศัพท์หรือหน้าสนาม หรือปิดช่วงเวลาเพื่อซ่อมบำรุง ไม่ต้องจดมือแยก','Tap a free slot to log a phone or walk-in booking, or close it for maintenance. No more paper notes.')}</p>
    <div class="og" style="--n:${nCourts(v)}"><div></div>${vx(v,'courts').map(c=>`<div class="gh">${c}</div>`).join('')}${cells}</div></div>`);
@@ -638,7 +736,7 @@ function ownerQueueView(){
 }
 function ownerSettings(){
   const v=V(OWNER_V),o=D.owner,s=ownerStats();
-  const trialEnd=addDays(TODAY,74);
+  
   return ownerShell(`<div class="ocols"><div>
    <div class="card"><div class="vrow"><h3>${t('สนามในศูนย์ของคุณ','Your pitches')} (${D.owner.pitches.length})</h3><span class="mut sm-t">${t(`สูงสุด ${MAX_PITCHES} สนาม`,`Up to ${MAX_PITCHES}`)}</span></div>
     <p class="mut sm-t" style="margin:4px 0">${t('ตั้งชื่อ ประเภท และราคาต่อชั่วโมงของแต่ละสนาม ผู้เล่นเห็นการเปลี่ยนแปลงทันทีหลังบันทึก','Set each pitch’s name, type and hourly price. Players see changes as soon as you save.')}</p>
@@ -653,22 +751,25 @@ function ownerSettings(){
     <div class="field"><span>${t('เวลาให้คิวถัดไปยืนยัน (MatchQueue)','Time for the next in queue to confirm (MatchQueue)')}</span><div class="weeks" style="margin-top:0">${[10,15,30].map(m=>`<button class="${o.qmin===m?'on':''}" data-a="qmin" data-m="${m}">${m} ${t('นาที','min')}</button>`).join('')}</div></div>
     </div>
    </div><div>
-   <div class="card plan"><small>${t('แพ็กเกจปัจจุบัน','Current plan')}</small><h2 style="margin:2px 0 4px">BookMatch Pro</h2><p style="color:#D2EFDF">${t(`ทดลองใช้ฟรีถึง ${fmtDate(trialEnd)} จากนั้น ฿990/เดือน`,`Free trial until ${fmtDate(trialEnd)}, then ฿990/month`)}</p>
-    <ul class="list" style="margin-top:8px"><li><span>${t('MatchQueue เติมสนามที่หลุดจอง','MatchQueue refills cancelled slots')}</span><span>${ic('check',16)}</span></li><li><span>${t('รายงานยอดจองและช่องทาง','Booking and channel reports')}</span><span>${ic('check',16)}</span></li><li><span>${t('บันทึกการจองหน้าสนามและโทร','Log walk-in and phone bookings')}</span><span>${ic('check',16)}</span></li></ul></div>
+   <div class="card"><h3>${t('แผนของสนาม','Your plan')}</h3><p class="mut sm-t">${t('ทั้งสองแผนใช้ได้ทุกฟีเจอร์ ต่างกันที่ค่ารายเดือนและค่าคอมมิชชัน ซึ่งเก็บเฉพาะการจองที่มาจาก BookMatch เปลี่ยนแผนได้ทุกเดือน','Both plans include every feature. They differ only in the monthly fee and the commission, which applies only to bookings BookMatch brings in. Switch any month.')}</p>
+    <div class="plans"><button class="planopt ${o.plan!=='pro'?'on':''}" data-a="setPlan" data-p="free" aria-pressed="${o.plan!=='pro'}"><b>Free</b><span class="pp">฿0<small> /${t('เดือน','month')}</small></span><span>${t('คอมมิชชัน 10% ต่อการจอง','10% commission per booking')}</span><small class="mut">${t('จ่ายเมื่อมีรายได้จริงเท่านั้น','Pay only when you earn')}</small></button>
+     <button class="planopt ${o.plan==='pro'?'on':''}" data-a="setPlan" data-p="pro" aria-pressed="${o.plan==='pro'}"><b>Pro</b><span class="pp">${baht(proMonthly())}<small> /${t('เดือน','month')}</small></span><span>${t('คอมมิชชัน 5% ต่อการจอง','5% commission per booking')}</span><small class="mut">${o.billing==='yearly'?t('จ่ายรายปี ลด 10%','paid yearly, 10% off'):t('จ่ายรายเดือน','paid monthly')}</small></button></div>
+    ${o.plan==='pro'?`<div class="weeks">${['monthly','yearly'].map(b=>`<button class="${o.billing===b?'on':''}" data-a="setBilling" data-b="${b}">${b==='monthly'?t('รายเดือน ฿990','Monthly ฿990'):t('รายปี ฿891/เดือน','Yearly ฿891/mo')}</button>`).join('')}</div>`:''}
+    <div class="note">${ic('info',16)}<span>${(()=>{const avg=s.appN?s.app/s.appN:v.price,be=Math.ceil(proMonthly()/(avg*0.05));return t(`ที่ราคาจองเฉลี่ย ${baht(avg)} แผน Pro ถูกกว่าเมื่อจองผ่าน BookMatch เกิน ${be} ครั้งต่อเดือน (เดือนนี้ ${s.appN} ครั้ง)`,`At an average booking of ${baht(avg)}, Pro is cheaper above ${be} BookMatch bookings a month (this month: ${s.appN}).`)})()}</span></div></div>
    <div class="card"><button class="toggle" data-a="oToggle" data-k="daymatch" aria-pressed="${o.daymatch}"><div><h3>${t('DayMatch ลดราคาช่วงกลางวัน 20%','DayMatch: 20% off daytime')}</h3><div class="mut sm-t">${t('ช่วงก่อน 16:00 ลด 20% อัตโนมัติ เติมช่วงกลางวันที่มักว่าง ผู้เล่นเห็นป้าย DayMatch ในตาราง','Slots before 16:00 are 20% off automatically, to fill quiet daytime hours. Players see a DayMatch tag in the timetable.')}</div></div><span class="sw ${o.daymatch?'on':''}"></span></button></div>
-   <div class="card"><button class="toggle" data-a="oToggle" data-k="boost" aria-pressed="${o.boost}"><div><h3>${t('Boost การมองเห็นสนาม','Boost visibility')}</h3><div class="mut sm-t">${t('ขึ้นเป็นอันดับแรกพร้อมป้าย "แนะนำ" ในแอปผู้เล่น ฿300/เดือน (ฟรีช่วงทดลอง)','Show first with a "Featured" tag in the player app. ฿300/month (free during the trial)')}</div></div><span class="sw ${o.boost?'on':''}"></span></button></div>
-   <div class="card"><h3>${t('ยอดโอนรอบถัดไป','Next payout')}</h3><div class="row"><span class="mut">${t('ยอดจองผ่าน BookMatch เดือนนี้','BookMatch bookings this month')}</span><span>${baht(s.app)}</span></div><div class="row"><span class="mut">${t('ค่าคอมมิชชัน 7%','7% commission')}</span><span>-${baht(s.app*0.07)}</span></div><div class="row total"><span>${t('โอนเข้าบัญชีสนาม','Paid to your account')}</span><span>${baht(s.app*0.93)}</span></div><p class="mut" style="font-size:13px;margin-top:6px">${t('โอนทุกวันจันทร์ การจองหน้าสนามและโทรไม่มีค่าคอมมิชชัน','Paid every Monday. No commission on walk-in or phone bookings.')}</p></div>
+   <div class="card"><button class="toggle" data-a="oToggle" data-k="boost" aria-pressed="${o.boost}"><div><h3>${t('Boost การมองเห็นสนาม','Boost visibility')}</h3><div class="mut sm-t">${t('ขึ้นเป็นอันดับแรกพร้อมป้าย "แนะนำ" ในแอปผู้เล่น ฿300/เดือน ซื้อได้ทั้งสองแผน','Show first with a "Featured" tag in the player app. ฿300/month, available on both plans')}</div></div><span class="sw ${o.boost?'on':''}"></span></button></div>
+   <div class="card"><h3>${t('ยอดโอนรอบถัดไป','Next payout')}</h3><div class="row"><span class="mut">${t('ยอดจองผ่าน BookMatch เดือนนี้','BookMatch bookings this month')}</span><span>${baht(s.app)}</span></div><div class="row"><span class="mut">${t(`ค่าคอมมิชชัน ${planRate()*100}% (แผน ${o.plan==='pro'?'Pro':'Free'})`,`${planRate()*100}% commission (${o.plan==='pro'?'Pro':'Free'} plan)`)}</span><span>-${baht(s.app*planRate())}</span></div><div class="row total"><span>${t('โอนเข้าบัญชีสนาม','Paid to your account')}</span><span>${baht(s.app*(1-planRate()))}</span></div>${o.plan==='pro'?`<p class="mut sm-t">${t(`ค่าสมาชิก Pro ${baht(proMonthly())} เรียกเก็บแยกทุกเดือน`,`The Pro fee of ${baht(proMonthly())} is billed separately each month`)}</p>`:''}<p class="mut" style="font-size:13px;margin-top:6px">${t('โอนทุกวันจันทร์ การจองหน้าสนามและโทรไม่มีค่าคอมมิชชัน','Paid every Monday. No commission on walk-in or phone bookings.')}</p></div>
    </div></div>`);
 }
 
 /* ============ router ============ */
-const VIEWS={home,map:mapView,venue:venueView,checkout,pay,success,bookings,notifs,matchtime,matchmake,mtvenues:mtVenues,profile};
-const TABS=['home','map','matchtime','matchmake','bookings','notifs','profile'];
+const VIEWS={home,map:mapView,venue:venueView,checkout,pay,success,bookings,notifs,matchtime,matchmake,tournaments,tourn:tournView,mtvenues:mtVenues,profile};
+const TABS=['home','map','matchtime','matchmake','tournaments','tourn','bookings','notifs','profile'];
 function destroyMaps(){if(MAP){MAP.remove();MAP=null}if(VMAP){VMAP.remove();VMAP=null}}
 function render(){
   destroyMaps();const app=$('#app');document.documentElement.lang=lg();
-  if(!D.auth){app.innerHTML=login()+cookieBar();return save()}
-  if(UI.mode==='owner'){app.innerHTML={overview:ownerOverview,schedule:ownerSchedule,queue:ownerQueueView,settings:ownerSettings}[UI.oTab]()+cookieBar();}
+  if(UI.view==='login'){app.innerHTML=login()+cookieBar();return save()}
+  if(UI.mode==='owner'){app.innerHTML={overview:ownerOverview,schedule:ownerSchedule,queue:ownerQueueView,settings:ownerSettings,tourn:ownerTourn}[UI.oTab]()+cookieBar();}
   else{if(!VIEWS[UI.view]||(['checkout','pay'].includes(UI.view)&&!UI.co))UI.view='home';
     app.innerHTML=`${sidenav()}<main class="main">${VIEWS[UI.view]()}</main>${TABS.includes(UI.view)?tabbar():''}${cookieBar()}`;
     if(UI.view==='notifs'){D.notifs.forEach(n=>n.read=true)}
@@ -729,10 +830,15 @@ function mmPostSheet(b){const v=V(b.venue),o=b.open||{n:2,level:2},open=!!(b.ope
    <div class="note">${ic('info',16)}<span>${t(`ผู้เล่นที่เข้าร่วมจ่ายคนละ ${baht(perHead(v,b.court,b.hours[0],NEED[v.sport]))} ผ่านแอป เงินส่วนนี้คืนให้คุณหลังเล่นเสร็จ ใช้ได้ทั้งหาคนเพิ่มและหาคนแทนเพื่อนที่ยกเลิก`,`Players who join pay ${baht(perHead(v,b.court,b.hours[0],NEED[v.sport]))} each in the app, refunded to you after the game. Works for extra players and for replacing a friend who dropped out.`)}</span></div></div>
    <button class="btn block" data-a="mmDoPost" data-id="${b.id}">${open?t('อัปเดตการเปิดรับ','Update'):t('เปิดรับผู้เล่น','Open spots')}</button>${open?`<button class="btn ghost block" data-a="mmClose" data-id="${b.id}">${t('ปิดรับ','Close spots')}</button>`:''}`);
   UI.mmRedraw=draw;draw()}
+function needLogin(next){if(D.auth)return false;closeSheet();UI.afterLogin=next;go('login');setTimeout(()=>toast(t('เข้าสู่ระบบก่อนชำระเงิน','Sign in before you pay')),200);return true}
 const A={
   lang:()=>{D.lang=EN()?'th':'en';save();if($('#layer').innerHTML)closeSheet();keep(()=>{})},
-  login:d=>{if(d.r==='player'){const el=$('#clubcode'),code=(el&&el.value||'').trim().toUpperCase();if(code){if(!/^[A-Z0-9]{3,12}$/.test(code))return toast(t('รหัสชมรมใช้ตัวอักษรอังกฤษหรือตัวเลข 3–12 ตัว','Club codes are 3–12 letters or numbers'));D.club=code;D.clubCredited=false;setTimeout(()=>toast(t(`ลงทะเบียนกับ${clubName(code)}แล้ว`,`Linked to ${clubName(code)}`)),300)}}D.auth=d.r;UI.mode=d.r;UI.view='home';UI.oTab='overview';hist=[];render();scrollTo(0,0)},
-  logout:()=>{closeSheet();D.auth=null;UI.mode='player';render();scrollTo(0,0)},
+  login:d=>{if(d.r==='player'){const el=$('#clubcode'),code=(el&&el.value||'').trim().toUpperCase();if(code){if(!/^[A-Z0-9]{3,12}$/.test(code))return toast(t('รหัสชมรมใช้ตัวอักษรอังกฤษหรือตัวเลข 3–12 ตัว','Club codes are 3–12 letters or numbers'));D.club=code;D.clubCredited=false;setTimeout(()=>toast(t(`ลงทะเบียนกับ${clubName(code)}แล้ว`,`Linked to ${clubName(code)}`)),300)}}D.auth=d.r;const next=UI.afterLogin;UI.afterLogin=null;
+    if(d.r==='owner'){UI.mode='owner';UI.oTab=(next&&next.oTab)||'overview';hist=[];UI.view='home';render();scrollTo(0,0);return}
+    UI.mode='player';if(next){back();if(next.a&&A[next.a])A[next.a](next.d||{});return}hist=[];UI.view='home';render();scrollTo(0,0)},
+  logout:()=>{closeSheet();D.auth=null;UI.mode='player';hist=[];UI.view='home';render();scrollTo(0,0);toast(t('ออกจากระบบแล้ว ยังดูสนามต่อได้','Signed out. You can keep browsing.'))},
+  guest:()=>{UI.afterLogin=null;back()},
+  toLogin:()=>{UI.afterLogin=null;go('login')},
   tab:d=>tab(d.t),back:()=>back(),closeSheet:()=>closeSheet(),
   sport:d=>keep(()=>UI.sport=d.s),
   date:d=>keep(()=>UI.date=d.d),
@@ -750,6 +856,7 @@ const A={
   geo:()=>{if(!navigator.geolocation)return toast(t('อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง','This device cannot share its location'));toast(t('กำลังหาตำแหน่งของคุณ','Finding your location'));navigator.geolocation.getCurrentPosition(p=>{setPin(p.coords.latitude,p.coords.longitude,{kind:'here'},true)},()=>toast(t('เข้าถึงตำแหน่งไม่ได้ ลองปักหมุดบนแผนที่แทน','Could not get your location. Drop a pin on the map instead.')),{timeout:8000})},
   cell:d=>{
     const v=UI.venue,c=+d.c,h=+d.h,st=slotState(v,c,UI.date,h);
+    if(st==='tourn'){const x=tournAt(v,c,UI.date,h);return openTourn(x.id)}
     if(st==='booked')return queueSheet(v,c,UI.date,h);
     if(st==='mine')return toast(t('ช่วงนี้คุณจองไว้แล้ว','You already booked this slot'));
     if(st==='blocked')return toast(t('สนามปิดปรับปรุงช่วงนี้','Closed for maintenance'));
@@ -762,12 +869,12 @@ const A={
   },
   toCheckout:()=>{if(!UI.sel)return;UI.co={split:true,venue:UI.venue,court:UI.sel.court,date:UI.date,hours:[...UI.sel.hours].sort((a,b)=>a-b),method:'promptpay'};go('checkout')},
   method:d=>keep(()=>UI.co.method=d.m),
-  toPay:()=>{go('pay');if(UI.co.method==='promptpay'){let left=300;tick=setInterval(()=>{left--;const e=$('#cd');if(!e||left<=0){clearInterval(tick);tick=null;return}e.textContent=mmss(left)},1000)}},
+  toPay:()=>{if(needLogin({a:'toPay'}))return;go('pay');if(UI.co.method==='promptpay'){let left=300;tick=setInterval(()=>{left--;const e=$('#cd');if(!e||left<=0){clearInterval(tick);tick=null;return}e.textContent=mmss(left)},1000)}},
   paid:()=>{if(tick){clearInterval(tick);tick=null}$('#paybody').innerHTML=`<div class="card" style="text-align:center;padding:40px 16px"><div class="spin"></div><h3>${t('กำลังยืนยันการชำระเงิน','Confirming payment')}</h3><p class="mut sm-t">${t('รอสักครู่','One moment')}</p></div>`;setTimeout(confirmBooking,1300)},
   ticket:d=>{const b=D.bookings.find(x=>x.id===d.id),v=V(b.venue);openSheet(`<h2>${t('ตั๋วเข้าสนาม','Entry ticket')}</h2><div class="sub">${t('แสดง QR นี้ที่เคาน์เตอร์สนาม','Show this QR at the venue counter')}</div><div class="card qrwrap"><div class="qr" style="border:0">${qrSvg(b.id+d.on)}</div><b style="letter-spacing:1px">${b.id}</b><div class="mut" style="font-size:15px">${vName(v)} · ${court(v,b.court)}<br>${fmtLong(d.on)} · ${range(b.hours)}</div></div><button class="btn ghost block" data-a="closeSheet">${t('ปิด','Close')}</button>`)},
   cancel:d=>{const b=D.bookings.find(x=>x.id===d.id),v=V(b.venue);if(!canCancel(d.on,b.hours))return toast(t('ยกเลิกไม่ได้ เหลือเวลาไม่ถึง 24 ชม. ก่อนเวลาเล่น','Cannot cancel: play starts in under 24 hrs'));
     openSheet(`<h2>${t('ยกเลิกการจองนี้?','Cancel this booking?')}</h2><div class="sub">${vName(v)} · ${court(v,b.court)} · ${fmtDate(d.on)} ${range(b.hours)}</div>
-     <div class="note green">${ic('info',16)}<span>${t('ยกเลิกก่อนเวลาเล่นเกิน 24 ชม. คืนเงินเต็มจำนวนภายใน 3–5 วันทำการ','More than 24 hrs before play: full refund within 3–5 working days.')}</span></div>
+     <div class="note green">${ic('info',16)}<span>${t('ยกเลิกก่อนเวลาเล่นเกิน 24 ชม. คืนเงินเต็มจำนวนภายใน 7 วันทำการ','More than 24 hrs before play: full refund within 7 working days.')}</span></div>
      <div class="note">${ic('queue',16)}<span>${t('ช่วงเวลานี้จะถูกเสนอให้คนในคิว MatchQueue ทันที สนามไม่เสียรายได้','The slot goes straight to the MatchQueue, so the venue loses nothing.')}</span></div>
      <button class="btn danger block" data-a="doCancel" data-id="${b.id}" data-on="${d.on}">${t('ยืนยันยกเลิก','Yes, cancel')}</button><button class="btn ghost block" data-a="closeSheet">${t('ไม่ยกเลิก','Keep booking')}</button>`)},
   doCancel:d=>{const b=D.bookings.find(x=>x.id===d.id);if(!b||!canCancel(d.on,b.hours))return closeSheet();const refund=b.paid;
@@ -794,11 +901,11 @@ const A={
   mtSport:d=>keep(()=>UI.mtSport=d.s),
   mtBook:d=>{UI.date=UI.mt.d;openVenue(d.v,{court:+d.c,hours:[UI.mt.h]})},
   mtQueue:d=>{const x=V(d.v);const c=x.th.courts.findIndex((_,i)=>slotState(d.v,i,UI.mt.d,UI.mt.h)==='booked');queueSheet(d.v,Math.max(c,0),UI.mt.d,UI.mt.h)},
-  toOwner:()=>{closeSheet();UI.mode='owner';UI.oTab='overview';render();scrollTo(0,0)},
+  toOwner:()=>{closeSheet();if(D.auth!=='owner'){UI.afterLogin={oTab:'overview'};go('login');return}UI.mode='owner';UI.oTab='overview';render();scrollTo(0,0)},
   toPlayer:()=>{if(D.auth==='owner')D.auth='player';UI.mode='player';hist=[];UI.view='home';render();scrollTo(0,0);if(D.pendingOffer){const q=D.pendingOffer;D.pendingOffer=null;save();setTimeout(()=>offerSheet(q),400)}},
   oTab:d=>{UI.oTab=d.t;render();scrollTo(0,0)},
   oDate:d=>keep(()=>UI.oDate=d.d),
-  oCell:d=>{const v=V(OWNER_V),c=+d.c,h=+d.h,dd=UI.oDate,k=skey(OWNER_V,c,dd,h),o=oState(c,dd,h),sub=`${court(v,c)} · ${fmtDate(dd)} · ${hh(h)}–${hh(h+1)}`;
+  oCell:d=>{const v=V(OWNER_V),c=+d.c,h=+d.h,dd=UI.oDate,k=skey(OWNER_V,c,dd,h),o=oState(c,dd,h);if(o.s==='tourn'){UI.oTab='tourn';UI.tOpen=o.tid;render();scrollTo(0,0);return}const sub=`${court(v,c)} · ${fmtDate(dd)} · ${hh(h)}–${hh(h+1)}`;
     if(o.s==='free')openSheet(`<h2>${t('ช่วงเวลาว่าง','Free slot')}</h2><div class="sub">${sub}</div><label class="field"><span>${t('ชื่อลูกค้า','Customer name')}</span><input id="wname" placeholder="${t('เช่น คุณเอ ทีมบัญชี','e.g. A, Accounting team')}"></label>
       <div class="two"><button class="btn block" data-a="walkin" data-k="${k}" data-src="phone">${ic('plus',16)} ${t('บันทึกโทรจอง','Log phone booking')}</button><button class="btn ghost block" data-a="walkin" data-k="${k}" data-src="walkin">${ic('plus',16)} ${t('จองหน้าสนาม','Log walk-in')}</button></div>
       <button class="btn dark block" data-a="block" data-k="${k}">${t('ปิดช่วงนี้เพื่อซ่อมบำรุง','Close for maintenance')}</button><p class="mut" style="font-size:13px;margin-top:8px">${t('ช่วงที่บันทึกหรือปิดไว้จะแสดงเป็น "เต็ม" ในแอปผู้เล่นทันที กันจองชน','Logged or closed slots show as "Full" in the player app straight away, so nobody double-books.')}</p>`);
@@ -821,7 +928,7 @@ const A={
   scope:()=>openSheet(`<h2>${t('ขอบเขตของต้นแบบ','Prototype scope')}</h2><div class="sub">${t('อ้างอิงตาราง MoSCoW ในรายงานหัวข้อ 2.5','Based on the MoSCoW table in report section 2.5')}</div><div class="card"><ul class="scope">
     <li><b style="color:var(--brand)">Must</b><span>${t('ตารางสนามและเวลาว่าง, การจอง, ชำระเงิน, แจ้งเตือน, ตารางจองของเจ้าของสนาม','Venue timetable and free times, booking, payment, notifications, owner schedule')}</span></li>
     <li><b style="color:var(--amber)">Should</b><span>MatchTime, MatchQueue, MatchPitch</span></li>
-    <li><b style="color:var(--blue)">Could</b><span>${t('MatchMake (เกมเปิดรับคน และหาคนแทน), Streak ของกลุ่ม (ทำแล้ว) · Tournament (ปีที่ 2 ยังไม่ทำ)','MatchMake (open games and replacements), group Streak (built) · Tournament (year 2, not built)')}</span></li>
+    <li><b style="color:var(--blue)">Could</b><span>${t('MatchMake (เกมเปิดรับคน และหาคนแทน), Streak ของกลุ่ม (ทำแล้ว) และ Tournament ที่สนามหรือผู้เล่นจัด (ทำแล้วทั้งหมด)','MatchMake (open games and replacements), group Streak and Tournaments hosted by venues or players (all built)')}</span></li>
     <li><b class="mut">${t('แคมเปญ','Campaigns')}</b><span>${t('DayMatch ลด 20% ช่วงกลางวัน, BookMatch Jersey, BookMatch Affiliate, ส่วนลดจองครั้งแรก, หารค่าสนามผ่าน MatchTime','DayMatch 20% daytime discount, BookMatch Jersey, BookMatch Affiliate, first-booking discount, fee splitting via MatchTime')}</span></li>
     <li><b class="mut">${t('เพิ่มเติม','Extra')}</b><span>${t('ค้นหาตามพื้นที่ด้วยหมุดบนแผนที่, รีวิวและจองซ้ำ, Boost และแพ็กเกจสนาม, รายได้ที่ BookMatch นำมาให้สนาม, แบนเนอร์คุกกี้ตาม PDPA, ภาษาไทย/อังกฤษ','Map pin search, reviews and rebooking, Boost and venue plans, revenue-brought card for owners, PDPA cookie banner, Thai/English')}</span></li>
     <li><b class="mut">Won't</b><span>MatchAnalysis</span></li></ul></div><div class="note">${ic('info',16)}<span>${t('ข้อมูลสนาม ลูกค้า และการชำระเงินเป็นข้อมูลสมมติทั้งหมด ไม่มีการตัดเงินจริง ตำแหน่งสนามบนแผนที่เป็นตำแหน่งสมมติ','All venues, customers and payments are fictional, no money is charged, and map locations are made up.')}</span></div><button class="btn ghost block" data-a="closeSheet">${t('ปิด','Close')}</button>`),
@@ -829,11 +936,11 @@ const A={
   mmSport:d=>keep(()=>UI.mmSport=d.s),
   mmJoin:d=>{const g=openGames().find(x=>x.id===d.g);if(!g)return;const v=V(g.venue);
     openSheet(`<h2>${t('เข้าร่วมเกมนี้?','Join this game?')}</h2><div class="sub">${vName(v)} · ${court(v,g.court)} · ${fmtLong(g.date)} · ${range([g.h])}</div>
-     <div class="card"><div class="row"><span class="mut">${t('จัดโดย','Host')}</span><span>${nameAt(g.host)}</span></div><div class="row"><span class="mut">${t('ระดับ','Level')}</span><span>${LEVEL[g.level][lg()]}</span></div><div class="row"><span class="mut">${t('ผู้เล่น','Players')}</span><span>${g.have}/${g.N}</span></div><div class="row total"><span>${t('จ่ายส่วนของคุณ','Your share')}</span><span>${baht(g.price)}</span></div></div>
+     <div class="card"><div class="row"><span class="mut">${t('จัดโดย','Host')}</span><span>${nameAt(g.host)}</span></div><div class="row"><span class="mut">${t('ระดับ','Level')}</span><span>${LEVEL[g.level][lg()]}</span></div><div class="row"><span class="mut">${t('ผู้เล่น','Players')}</span><span>${g.have}/${g.N}</span></div><div class="row"><span class="mut">${t('ส่วนของคุณ','Your share')}</span><span>${baht(g.price)}</span></div><div class="row"><span class="mut">${t('ค่าบริการชำระเงิน 2.5%','Payment service fee 2.5%')}</span><span>${baht(feeOf(g.price))}</span></div><div class="row total"><span>${t('ชำระ','To pay')}</span><span>${baht(g.price+feeOf(g.price))}</span></div></div>
      <div class="note">${ic('shield',16)}<span>${t('ชำระด้วย PromptPay ออกจากเกมได้ถึง 24 ชม. ก่อนเวลาเล่น คืนเงินเต็มจำนวน','Pay with PromptPay. Leave up to 24 hrs before play for a full refund.')}</span></div>
-     <button class="btn block" data-a="mmPay" data-g="${g.id}">${t('จ่ายและเข้าร่วม','Pay and join')} ${baht(g.price)}</button><button class="btn ghost block" data-a="closeSheet">${t('ยังก่อน','Not now')}</button>`)},
-  mmPay:d=>{const g=openGames().find(x=>x.id===d.g);if(!g||D.joined.some(j=>j.gid===g.id))return closeSheet();
-    D.joined.push({gid:g.id,venue:g.venue,court:g.court,date:g.date,h:g.h,level:g.level,paid:g.price,at:Date.now()});closeSheet();notify('joined',{v:g.venue,d:g.date,h:g.h,x:g.price});keep(()=>{})},
+     <button class="btn block" data-a="mmPay" data-g="${g.id}">${t('จ่ายและเข้าร่วม','Pay and join')} ${baht(g.price+feeOf(g.price))}</button><button class="btn ghost block" data-a="closeSheet">${t('ยังก่อน','Not now')}</button>`)},
+  mmPay:d=>{if(needLogin({a:'mmPay',d:{g:d.g}}))return;const g=openGames().find(x=>x.id===d.g);if(!g||D.joined.some(j=>j.gid===g.id))return closeSheet();const paid=g.price+feeOf(g.price);
+    D.joined.push({gid:g.id,venue:g.venue,court:g.court,date:g.date,h:g.h,level:g.level,paid,at:Date.now()});closeSheet();notify('joined',{v:g.venue,d:g.date,h:g.h,x:paid});keep(()=>{})},
   mmLeave:d=>{const j=D.joined.find(x=>x.gid===d.g);if(!j)return;if(!canCancel(j.date,[j.h]))return toast(t('ออกไม่ได้ เหลือเวลาไม่ถึง 24 ชม. ก่อนเวลาเล่น','Cannot leave: play starts in under 24 hrs'));
     D.joined=D.joined.filter(x=>x!==j);notify('left',{x:j.paid});keep(()=>{})},
   mmPost:d=>{const b=D.bookings.find(x=>x.id===d.id);if(b)mmPostSheet(b)},
@@ -859,6 +966,29 @@ const A={
   ckSet:()=>{UI.ck={analytics:!!(D.cookie&&D.cookie.analytics),marketing:!!(D.cookie&&D.cookie.marketing)};ckSheet()},
   ckTog:d=>{UI.ck[d.k]=!UI.ck[d.k];ckSheet()},
   ckSave:()=>{D.cookie={...UI.ck,at:Date.now()};closeSheet();toast(t('บันทึกการตั้งค่าคุกกี้แล้ว','Cookie settings saved'));keep(()=>{})},
+  tSport:d=>keep(()=>UI.tSport=d.s),
+  openT:d=>openTourn(d.t),
+  oOpenT:d=>keep(()=>UI.tOpen=d.t),
+  tNew:d=>{if(UI.mode!=='owner'&&!D.auth)return needLogin({a:'tNew',d:{}});const venue=d.host==='venue'?OWNER_V:'arena';UI.tDraft={host:d.host==='venue'?'venue':'player',venue,date:addDays(TODAY,7),h:13,cap:8,fee:300,name:'',prize:''};tSheet()},
+  tF:d=>{const f=UI.tDraft;f.name=(($('#tname')||{}).value||f.name);f.prize=(($('#tprize')||{}).value||f.prize);f[d.k]=d.k==='venue'?d.v:+d.v;tSheet()},
+  tFdate:d=>{const f=UI.tDraft;f.name=(($('#tname')||{}).value||f.name);f.prize=(($('#tprize')||{}).value||f.prize);f.date=d.d;tSheet()},
+  tCreate:()=>{const f=UI.tDraft;f.name=(($('#tname')||{}).value||'').trim();f.prize=(($('#tprize')||{}).value||'').trim();if(!f.name)return toast(t('ใส่ชื่อทัวร์นาเมนต์ก่อน','Give the tournament a name'));
+    const v=V(f.venue),id='T'+Date.now().toString(36),venueHost=f.host==='venue';
+    const x={id,venue:f.venue,sport:v.sport,name:{th:f.name,en:f.name},date:f.date,h:f.h,hours:f.cap>=16?5:f.cap>=8?4:3,courts:venueHost?'all':[0],cap:f.cap,fee:f.fee,prize:{th:f.prize||'ถ้วยรางวัล',en:f.prize||'Trophy'},host:f.host,hostName:{th:'Nice',en:'Nice'},seedTeams:0,status:venueHost?'open':'pending',mine:!venueHost,win:{},regs:[]};
+    D.tourns.push(x);closeSheet();notify('tMade',{n:f.name,st:x.status},UI.mode==='player');if(UI.mode==='owner'){UI.tOpen=id;keep(()=>{})}else openTourn(id)},
+  tSimOk:d=>{const x=D.tourns.find(z=>z.id===d.t);x.status='open';notify('tOk',{n:tName(x)});keep(()=>{})},
+  tApprove:d=>{const x=D.tourns.find(z=>z.id===d.t);x.status='open';toast(t('ยืนยันแล้ว สำรองสนามในตารางจองให้อัตโนมัติ','Approved. The pitch is held in your schedule.'));keep(()=>{})},
+  tDecline:d=>{const x=D.tourns.find(z=>z.id===d.t);x.status='declined';toast(t('ปฏิเสธคำขอแล้ว','Request declined'));keep(()=>{})},
+  tJoin:d=>{if(needLogin({a:'tJoin',d:{t:d.t}}))return;UI.tJoin={t:d.t,team:t('ทีม Nice','Team Nice'),members:D.friends.slice(0,3),split:true};tJoinSheet(D.tourns.find(z=>z.id===d.t))},
+  tMem:d=>{const f=UI.tJoin;f.team=(($('#tteam')||{}).value||f.team);f.members=f.members.includes(d.f)?f.members.filter(x=>x!==d.f):[...f.members,d.f];tJoinSheet(D.tourns.find(z=>z.id===f.t))},
+  tSplit:()=>{const f=UI.tJoin;f.team=(($('#tteam')||{}).value||f.team);f.split=!f.split;tJoinSheet(D.tourns.find(z=>z.id===f.t))},
+  tPay:d=>{if(needLogin({a:'tJoin',d:{t:d.t}}))return;const x=D.tourns.find(z=>z.id===d.t),f=UI.tJoin;const team=(($('#tteam')||{}).value||f.team).trim()||t('ทีม Nice','Team Nice');
+    const total=x.fee+feeOf(x.fee),n=f.members.length+1,paid=x.fee?(f.split&&f.members.length?Math.ceil(total/n):total):0;
+    x.regs=x.regs||[];x.regs.push({team,members:[...f.members],paid,split:f.split&&f.members.length?n:1,mine:true});closeSheet();notify('tReg',{team,n:tName(x),x:paid});keep(()=>{})},
+  tDraw:d=>{const x=D.tourns.find(z=>z.id===d.t);if(tCount(x)<2)return toast(t('ต้องมีอย่างน้อย 2 ทีม','At least 2 teams are needed'));x.status='live';x.win={};toast(t('จับสลากแล้ว ทีมที่ไม่มีคู่ได้ผ่านรอบอัตโนมัติ','Draw made. Teams without an opponent go through automatically.'));keep(()=>{})},
+  tWin:d=>{const x=D.tourns.find(z=>z.id===d.t);x.win[d.k]=+d.s;keep(()=>{})},
+  setPlan:d=>keep(()=>{D.owner.plan=d.p;toast(d.p==='pro'?t(`เปลี่ยนเป็นแผน Pro (${baht(proMonthly())}/เดือน + 5%)`,`Switched to Pro (${baht(proMonthly())}/month + 5%)`):t('เปลี่ยนเป็นแผน Free (ไม่มีค่ารายเดือน + 10%)','Switched to Free (no monthly fee + 10%)'))}),
+  setBilling:d=>keep(()=>D.owner.billing=d.b),
   reset:()=>{closeSheet();const a=D.auth,l=D.lang,ck=D.cookie,cl=D.club;D=fresh();D.auth=a;D.lang=l;D.cookie=ck;D.club=cl;applyOwner();UI.invite=[];UI.sel=null;UI.sport='all';save();toast(t('รีเซ็ตข้อมูลแล้ว','Sample data reset'));tab('home')},
 };
 function confirmBooking(){

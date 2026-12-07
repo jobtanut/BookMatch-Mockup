@@ -498,3 +498,29 @@ small{font-size:13px}
 @media (min-width:768px){.cookie{left:calc(var(--rail) + 20px);right:20px;bottom:20px;flex-direction:row;align-items:center;max-width:980px}.cookie .ck-act{flex:none}.cookie .ck-act .btn{flex:none}}
 .login~.cookie,.login .cookie{bottom:16px}
 .kpi b small{display:inline}
+
+/* ===== D10: venue plans, tournaments ===== */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.planopt{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-size:14px}
+.planopt b{font-size:18px}
+.planopt .pp{font-size:22px;font-weight:700;color:var(--brand-d)}
+.planopt .pp small{font-size:13px;color:var(--mut);font-weight:400}
+.planopt.on{border-color:var(--brand);background:var(--brand-l)}
+.roi-grid div.best{background:var(--brand-l);outline:2px solid var(--brand)}
+.roi .note .tchip{margin-left:auto}
+.tbanner{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border-radius:var(--r);background:linear-gradient(135deg,#FFF4D6,#FFE7A8);color:#5C3D00;box-shadow:var(--sh)}
+.tbanner .ic{color:#B87900}
+.tbanner span{flex:1;min-width:0;display:flex;flex-direction:column}
+.tbanner small{color:#7A5A12}
+.tbanner u{text-decoration:none;font-weight:700;white-space:nowrap}
+.cell.tourn{background:#FFF4D6;border-color:#F0D58A;color:#8A5A00;font-size:12px}
+.og .cell.tourn{background:#FFF4D6;color:#8A5A00;border-color:transparent}
+.bracket{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 10px;margin-top:8px}
+.bcol{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:150px;flex:none}
+.bcol>small{text-align:center}
+.bmatch{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.bteam{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:8px 10px;font-size:14px;text-align:left;border-bottom:1px solid var(--line);background:none}
+.bmatch .bteam:last-child{border-bottom:0}
+button.bteam:hover{background:var(--brand-l)}
+.bteam.won{font-weight:700;background:var(--brand-l);color:var(--brand-d)}
+.bteam.lost{color:var(--mut);text-decoration:line-through}
