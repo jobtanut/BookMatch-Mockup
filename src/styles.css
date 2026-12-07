@@ -250,7 +250,7 @@ small{font-size:13px}
 .ticket .tb{padding:14px 16px}
 
 /* ===== bookings / notifs ===== */
-.bgrid{display:grid;gap:12px;grid-template-columns:1fr}
+.bgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:768px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bk{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column}
 .bk-top{display:flex;gap:12px;align-items:center}
